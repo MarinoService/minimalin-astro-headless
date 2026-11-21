@@ -1,0 +1,331 @@
+---
+import { getImageUrl } from '@/lib/assets';
+
+interface Props {
+  variant?: 'default' | 'layout2' | 'layout3' | 'layout4' | 'layout5' | 'layout6' | 'layout7' | 'layout8';
+}
+
+const { variant = 'default' } = Astro.props;
+const isLayout2 = variant === 'layout2';
+const isLayout3 = variant === 'layout3';
+const isLayout4 = variant === 'layout4';
+const isLayout5 = variant === 'layout5';
+const isLayout6 = variant === 'layout6';
+const isLayout7 = variant === 'layout7';
+const isLayout8 = variant === 'layout8';
+const footerBadges = [1, 2, 3, 4, 5, 6].map((n) => getImageUrl(`footer/footer__${n}.svg`));
+const layout7Benefits = [
+  { icon: 'feature/feature__1.svg', title: 'Free Shipping', text: 'On orders over $99.' },
+  { icon: 'feature/feature__2.svg', title: 'Money Back', text: 'Money back in 15 days..' },
+  { icon: 'feature/feature__3.svg', title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { icon: 'feature/feature__4.svg', title: 'Online Support', text: 'Ensure the product quality.' },
+];
+const year = new Date().getFullYear();
+
+const quickLinks = isLayout2 || isLayout3 || isLayout5 || isLayout6 || isLayout7
+  ? [
+      { label: 'My Orders', href: '/account' },
+      { label: 'Checkout', href: '/checkout' },
+      { label: 'My Cart', href: '/cart' },
+      { label: 'Wishlist', href: '/wishlist' },
+      { label: 'Gift Card', href: '/' },
+      { label: 'Need Help?', href: '/contact' },
+    ]
+  : [
+      { label: 'My Orders', href: '/account' },
+      { label: 'About', href: '/about' },
+      { label: 'Shop', href: '/products' },
+      { label: 'Checkout', href: '/checkout' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Need Help?', href: '/contact' },
+    ];
+
+const informationLinks = [
+  { label: 'About us', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Blogs', href: '/blog' },
+  ...(isLayout2 || isLayout3 || isLayout5 || isLayout6 || isLayout7
+    ? [
+        { label: 'Gift Card', href: '/' },
+        { label: 'Size Chart', href: '/products' },
+      ]
+    : [
+        { label: 'Services', href: '/services' },
+        { label: 'Our Team', href: '/our-team' },
+      ]),
+];
+
+const legalLinks = [
+  { label: 'Privacy Policy', href: '/privacy-policy' },
+  { label: 'Refund Policy', href: '/refund-policy' },
+  { label: 'Terms of Service', href: '/terms-of-service' },
+  { label: 'Shipping Policy', href: '/shipping-policy' },
+];
+
+const policyLinks = [...legalLinks, { label: 'Gift Card', href: '/' }];
+---
+
+<!-- footer__section__start -->
+{isLayout2 && (
+  <section class="newslatter newslatter__2" aria-labelledby="home-2-newsletter-title">
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-8 offset-xl-2 col-lg-10 offset-lg-1 col-md-12">
+          <div class="newslatter__inner text-center">
+            <h2 id="home-2-newsletter-title">Newsletter</h2>
+            <p>Learn about our most recent news, updates, and deals by subscribing.</p>
+            <div class="newslatter__input">
+              <input type="email" placeholder="email@example.com" aria-label="Email address" />
+              <button class="default__button" type="button">Subscribe</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+<div class:list={['footer', { 'footer__2 sp_top_80': isLayout2, footer__3: isLayout3 }]}>
+  {isLayout8 && (
+    <div class="footer__inner sp_top_80 home8-footer">
+      <div class="container sp_bottom_60">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="footer__widget">
+              <div class="footer__middle text-center">
+                <div class="footer__logo">
+                  <a href="/" aria-label="Minimalin home"><img src={getImageUrl('logo/logo__8.png')} alt="Minimalin" loading="lazy" /></a>
+                </div>
+                <div class="footer__address">
+                  <ul>
+                    <li><div class="footer__address__info"><p>City Name, State Name, ZIP Code, Country.</p></div></li>
+                    <li><div class="footer__address__info"><p>+0123-456789</p></div></li>
+                    <li><div class="footer__address__info"><p>example@example.com</p></div></li>
+                  </ul>
+                </div>
+                <div class="footer__bottom">
+                  <h5><strong>Guaranteed safe checkout</strong></h5>
+                  <div class="footer__img"><ul>
+                    {footerBadges.map((src) => <li><img src={src} alt="Payment method" loading="lazy" width="48" height="32" /></li>)}
+                  </ul></div>
+                </div>
+                <div class="footer__social__icon">
+                  <ul>
+                    <li><a href="https://www.facebook.com/" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                    <li><a href="https://twitter.com/" aria-label="Twitter"><i class="fab fa-twitter"></i></a></li>
+                    <li><a href="https://www.youtube.com/" aria-label="YouTube"><i class="fab fa-youtube"></i></a></li>
+                    <li><a href="https://www.instagram.com/" aria-label="Instagram"><i class="fab fa-instagram"></i></a></li>
+                    <li><a href="https://www.tiktok.com/" aria-label="TikTok"><i class="fab fa-tiktok"></i></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+  {isLayout7 && (
+    <section class="feature__2 feature__3 sp_top_50 sp_bottom_30 home7-benefits" aria-label="Shopping benefits">
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="feature__border feature__7__color">
+              {layout7Benefits.map((benefit) => (
+                <div class="feature__2__single feature__3__single">
+                  <div class="feature__2__icon"><img src={getImageUrl(benefit.icon)} alt="" loading="lazy" /></div>
+                  <div class="feature__2__text">
+                    <h4>{benefit.title}</h4>
+                    <p>{benefit.title === 'Free Shipping' ? <>On orders over <strong>$99.</strong></> : benefit.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+  <div class:list={{ 'footer__inner sp_top_80': !isLayout2 && !isLayout7 && !isLayout8, 'footer__inner sp_top_50': isLayout7, 'home-2-footer__content': isLayout2, 'home8-footer__generic': isLayout8 }}>
+    <div class="container sp_bottom_60">
+      <div class="row">
+        <div class:list={[isLayout3 || isLayout4 || isLayout5 || isLayout6 || isLayout7 ? 'col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12' : 'col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12']}>
+          <div class="footer__widget">
+            <h4 class="footer__title">About Us.</h4>
+            <div class="footer__content">
+              <p>
+                {isLayout2 || isLayout3 || isLayout4 || isLayout5 || isLayout6 || isLayout7
+                  ? 'Minimal E-Commerce is a dynamic and innovative online retail platform that offers a wide range of products to customers worldwide.'
+                  : 'Minimalin E-Commerce is a dynamic and innovative online retail platform that offers a wide range of products to customers worldwide.'}
+              </p>
+            </div>
+            <div class="footer__social__icon">
+              <ul>
+                <li>
+                  <a target="_blank" rel="noopener noreferrer" title="Facebook" href="https://www.facebook.com/shopify" aria-label="Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                  </a>
+                </li>
+                <li>
+                  <a target="_blank" rel="noopener noreferrer" title="Twitter" href="https://twitter.com/shopify" aria-label="Twitter">
+                    <i class="fab fa-twitter"></i>
+                  </a>
+                </li>
+                <li>
+                  <a target="_blank" rel="noopener noreferrer" title="Youtube" href="https://www.youtube.com/user/shopify" aria-label="YouTube">
+                    <i class="fab fa-youtube"></i>
+                  </a>
+                </li>
+                <li>
+                  <a target="_blank" rel="noopener noreferrer" title="Instagram" href="https://www.instagram.com/shopify/" aria-label="Instagram">
+                    <i class="fab fa-instagram"></i>
+                  </a>
+                </li>
+                <li>
+                  <a target="_blank" rel="noopener noreferrer" title="Tiktok" href="https://www.tiktok.com/@shopify" aria-label="TikTok">
+                    <i class="fab fa-tiktok"></i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+            {!isLayout3 && !isLayout4 && !isLayout5 && !isLayout6 && !isLayout7 && (
+              <div class="footer__bottom">
+                <h5>Guaranteed safe checkout</h5>
+                <div class="footer__img">
+                  <ul>
+                    {footerBadges.map((src) => (
+                      <li>
+                        <img src={src} alt="Payment method" loading="lazy" width="48" height="32" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {!isLayout4 && (
+          <>
+            <div class:list={[isLayout2 || isLayout3 || isLayout5 || isLayout6 || isLayout7 ? 'col-xl-2 col-lg-2 col-md-6 col-sm-6 col-6' : 'col-xl-3 col-lg-3 col-md-6 col-sm-6 col-6']}>
+              <div class="footer__widget">
+                <h4 class="footer__title">Quick Link</h4>
+                <div class="footer__menu">
+                  <ul>
+                    {quickLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class:list={[isLayout2 || isLayout3 || isLayout5 || isLayout6 || isLayout7 ? 'col-xl-2 col-lg-2 col-md-6 col-sm-6 col-6' : 'col-xl-3 col-lg-3 col-md-6 col-sm-6 col-6']}>
+              <div class="footer__widget">
+                <h4 class="footer__title">Information</h4>
+                <div class="footer__menu">
+                  <ul>
+                    {informationLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {isLayout4 && (
+          <div class="col-xl-4 col-lg-4 col-md-6 col-12">
+            <div class="footer__widget">
+              <div class="footer__middle text-center">
+                <div class="footer__logo">
+                  <a href="/" aria-label="Minimalin home">
+                    <img src={getImageUrl('logo/logo__4.png')} alt="Minimalin" loading="lazy" />
+                  </a>
+                </div>
+                <div class="footer__address">
+                  <ul>
+                    <li><div class="footer__address__info"><p>City Name, State Name, ZIP Code, Country.</p></div></li>
+                    <li><div class="footer__address__info"><p>+0123-456789</p></div></li>
+                    <li><div class="footer__address__info"><p>example@example.com</p></div></li>
+                  </ul>
+                </div>
+                <div class="footer__bottom">
+                  <h5>Guaranteed safe checkout</h5>
+                  <div class="footer__img">
+                    <ul>
+                      {footerBadges.map((src) => (
+                        <li><img src={src} alt="Payment method" loading="lazy" width="48" height="32" /></li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isLayout2 && (
+          <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6 col-6">
+            <div class="footer__widget">
+              <h4 class="footer__title">Policies</h4>
+              <div class="footer__menu">
+                <ul>
+                  {policyLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {(isLayout3 || isLayout4 || isLayout5 || isLayout6 || isLayout7) && (
+          <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12">
+            <div class="footer__widget">
+              <h4 class="footer__title">Newsletter</h4>
+              <div class="footer__text">
+                <p>Subscribe to our weekly Newsletter and receive updates via email.</p>
+              </div>
+              <div class:list={['footer__input', { 'footer__input__4': isLayout4, 'footer__input__5': isLayout5 || isLayout6 }]}>
+                <label class="visually-hidden" for={isLayout4 ? 'home-4-newsletter-email' : isLayout5 ? 'home-5-newsletter-email' : isLayout6 ? 'home-6-newsletter-email' : isLayout7 ? 'home-7-newsletter-email' : 'home-3-newsletter-email'}>Email address</label>
+                <input id={isLayout4 ? 'home-4-newsletter-email' : isLayout5 ? 'home-5-newsletter-email' : isLayout6 ? 'home-6-newsletter-email' : isLayout7 ? 'home-7-newsletter-email' : 'home-3-newsletter-email'} type="email" placeholder="email@example.com" />
+                <button type="button">Subscribe</button>
+              </div>
+              {(isLayout3 || isLayout5 || isLayout6) && <div class="footer__bottom">
+                <h5>We Accept</h5>
+                <div class="footer__img">
+                  <ul>
+                    {footerBadges.map((src) => (
+                      <li>
+                        <img src={src} alt="Payment method" loading="lazy" width="48" height="32" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <div class="copyright">
+    <div class="container">
+      <div class="row">
+        <div class:list={[isLayout3 || isLayout4 || isLayout7 || isLayout8 ? 'col-xl-6 col-lg-6 col-md-12 col-12' : 'col-12 text-center']}>
+          <div class="copyright__text">
+            <p>
+              © {year} <strong>Minimalin</strong>. All rights reserved.
+            </p>
+          </div>
+        </div>
+        {(isLayout3 || isLayout4 || isLayout7 || isLayout8) && (
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="copyright__menu">
+              <ul>
+                {legalLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</div>
+<!-- footer__section__end -->

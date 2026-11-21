@@ -1,0 +1,32 @@
+---
+import PolicyPage from '@/components/ui/PolicyPage.astro';
+
+const sections = [
+  {
+    title: 'Delivery options and charges',
+    paragraphs: [
+      'Available delivery methods, destinations, and shipping charges are shown during checkout before you place your order. The options offered may depend on the delivery address and the items in your cart.',
+    ],
+  },
+  {
+    title: 'Processing and delivery estimates',
+    paragraphs: [
+      'Orders are prepared after payment is confirmed. Any processing or delivery estimate provided at checkout is an estimate; actual delivery can vary with the destination, carrier, weather, customs processing, or other circumstances outside our control.',
+      'Where tracking is available, tracking information will be provided when the carrier makes it available.',
+    ],
+  },
+  {
+    title: 'Delivery issues',
+    paragraphs: [
+      'Please check that your delivery details are correct before completing checkout. If a parcel is delayed, appears to be missing, or arrives with an issue, contact us with your order number so we can help investigate.',
+    ],
+  },
+];
+---
+
+<PolicyPage
+  title="Shipping Policy"
+  description="Find information about delivery options, shipping charges, and order tracking."
+  introduction="Delivery options and charges are confirmed during checkout, based on the items ordered and the delivery address."
+  sections={sections}
+/>

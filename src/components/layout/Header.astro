@@ -1,0 +1,997 @@
+---
+import { getImageUrl } from '@/lib/assets';
+import { mainNav, isActive } from '@/data/nav';
+import type { NavItem } from '@/types';
+
+interface Props {
+  variant?: 'default' | 'transparent' | 'absolute' | 'layout2' | 'layout3' | 'layout4' | 'layout5' | 'layout6' | 'layout7' | 'layout8' | 'layout9';
+  currentPath: string;
+}
+
+const { variant = 'default', currentPath } = Astro.props;
+const homeHref = /^\/home-[2-9]\/?$/.test(currentPath)
+  ? currentPath.replace(/\/$/, '')
+  : '/';
+
+const logoUrl = getImageUrl(
+  variant === 'layout2'
+    ? 'logo/logo__2.png'
+    : variant === 'layout3'
+      ? 'logo/logo__3.png'
+      : variant === 'layout4'
+        ? 'logo/logo__4.png'
+        : variant === 'layout5'
+          ? 'logo/logo__5.png'
+          : variant === 'layout6'
+            ? 'logo/logo__6.png'
+            : variant === 'layout8'
+              ? 'logo/logo__8.png'
+              : variant === 'layout9'
+                ? 'logo/logo__dark.png'
+          : 'logo/logo__1.png',
+);
+
+const variantClass =
+  variant === 'transparent'
+    ? 'transparent-header'
+    : variant === 'absolute'
+      ? 'absolute-header'
+      : variant === 'layout8'
+        ? 'transparent__header'
+      : variant === 'layout2'
+        || variant === 'layout4'
+        ? 'headerarea__middle'
+        : '';
+
+const headerClass =
+  variant === 'layout2'
+    ? 'header__layout__2'
+    : variant === 'layout3'
+      ? 'home3-header'
+      : variant === 'layout4'
+        ? 'header__layout__2 home4-header'
+        : variant === 'layout5'
+          ? 'home5-header'
+          : variant === 'layout6'
+            ? 'home6-header'
+            : variant === 'layout7'
+              ? 'home7-header'
+              : variant === 'layout8'
+                ? 'header__layout__8 home8-header'
+        : '';
+const pageNav: NavItem[] = mainNav.map((item) =>
+  item.label === 'Home' ? { ...item, href: homeHref } : item,
+);
+const layout2Nav: NavItem[] = [
+  ...pageNav.slice(0, 2),
+  { label: 'Categories', href: '/products', children: [{ label: 'All Products', href: '/products' }] },
+  ...pageNav.slice(2),
+];
+const layout3Nav: NavItem[] = [
+  ...pageNav.slice(0, 2),
+  { label: 'Categories', href: '/products', badge: 'Hot', children: [{ label: 'All Products', href: '/products' }] },
+  ...pageNav.slice(2),
+];
+const home7Offers = [
+  'Free return shipping',
+  'No restocking fee',
+  'No final sale items',
+  '100% Payment Secure',
+  'Online Support',
+  'Returns accepted for 30 days',
+];
+const mobileNav =
+  variant === 'layout2' || variant === 'layout4'
+    ? layout2Nav
+    : variant === 'layout3' || variant === 'layout5' || variant === 'layout7'
+      ? layout3Nav
+      : pageNav;
+
+function navActive(item: NavItem): boolean {
+  if (item.href && isActive(item.href, currentPath)) return true;
+  return item.children?.some((child) => navActive(child)) ?? false;
+}
+---
+
+<!-- header__topbar__start -->
+{variant === 'layout4' && (
+  <div class="home4-promo-strip" aria-label="Store offers">
+    <div class="home4-promo-strip__track">
+      {[
+        'Free return shipping',
+        'No restocking fee',
+        'No final sale items',
+        '100% Payment Secure',
+        'Online Support',
+        'Returns accepted for 30 days',
+      ].map((message) => <span>{message}</span>)}
+      {[
+        'Free return shipping',
+        'No restocking fee',
+        'No final sale items',
+        '100% Payment Secure',
+        'Online Support',
+        'Returns accepted for 30 days',
+      ].map((message) => <span aria-hidden="true">{message}</span>)}
+    </div>
+  </div>
+)}
+{variant === 'layout7' && (
+  <div class="headertopbar__2 headertopbar__7 desktop__menu__wrapper" aria-label="Store benefits">
+    <div class="container-fluid">
+      <div class="headertopbar__animate__text headertopbar__animate">
+        {[...home7Offers, ...home7Offers].map((message, index) => (
+          <div class="header__animate__item" aria-hidden={index >= home7Offers.length ? 'true' : undefined}>
+            <p class="animate__item__text">{message}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+<div
+  class:list={[
+    'header__topbar',
+    'desktop__menu__wrapper',
+    {
+      'home2-header-topbar': variant === 'layout2',
+      'header__topbar__3': variant === 'layout5',
+      'home3-header-topbar': variant === 'layout3',
+      'home4-header-topbar': variant === 'layout4',
+      'home6-header-topbar': variant === 'layout6',
+      'home7-header-topbar': variant === 'layout7',
+    },
+  ]}
+>
+  <div class="container">
+    <div class="row">
+      <div class="col-xl-7 col-lg-7">
+        <div class:list={['header__topbar__left', { 'header__topbar__left__3': variant === 'layout5' }]}>
+          <ul>
+            <li>
+              <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                <rect x="48" y="96" width="416" height="320" rx="40" ry="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></rect>
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M112 160l144 112 144-112"></path>
+              </svg>
+              {variant === 'layout5' || variant === 'layout6' || variant === 'layout8' || variant === 'layout9' ? 'example@example.com' : 'hello@minimalin.com'}
+            </li>
+            <li>
+              <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                <path d="M256 48c-79.5 0-144 61.39-144 137 0 87 96 224.87 131.25 272.49a15.77 15.77 0 0025.5 0C304 409.89 400 272.07 400 185c0-75.61-64.5-137-144-137z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path>
+                <circle cx="256" cy="192" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle>
+              </svg>
+              {variant === 'layout5' || variant === 'layout6' || variant === 'layout8' || variant === 'layout9' ? 'City, State, ZIP Code' : 'New York, NY 10001'}
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-xl-5 col-lg-5">
+        <div class:list={['header__topbar__right', { 'header__topbar__right__3': variant === 'layout5' }]}>
+          <div class="header__topbar__language__wraper">
+            <div class="header__topbar__language">
+              English <i class="fa fa-angle-down" aria-hidden="true"></i>
+              <div class="header__topbar__language__inner">
+                <ul>
+                  <li class="active"><a href="#">English</a></li>
+                  <li><a href="#">Espanol</a></li>
+                  <li><a href="#">Português (portugal)</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="header__topbar__social__icon">
+            <ul>
+              <li><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+              <li><a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fab fa-twitter"></i></a></li>
+              <li><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a></li>
+              <li><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a></li>
+              <li><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- header__topbar__end -->
+
+<header class:list={[headerClass]}>
+  {
+    variant === 'layout6' ? (
+      <>
+        <div class="headerarea header__sticky headerarea__middle headerarea__middle__6 desktop__menu__wrapper">
+          <div class="container">
+            <div class="row common__row align-items-center">
+              <div class="col-xl-2 col-lg-2 col-md-4 col-5 main_menu_wrap">
+                <div class="headerarea__logo"><a href={homeHref} aria-label="Minimalin home"><img src={logoUrl} alt="Minimalin" width="150" height="50" /></a></div>
+              </div>
+              <div class="col-xl-8 col-lg-8 col-md-5 col-2">
+                <div class="home__6__middle">
+                  <div class="header__feature__item">
+                    <div class="header__feature__icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                        <path d="M451 374c-15.88-16-54.34-39.35-73-48.76-24.3-12.24-26.3-13.24-45.4.95-12.74 9.47-21.21 17.93-36.12 14.75s-47.31-21.11-75.68-49.39-47.34-61.62-50.53-76.48 5.41-23.23 14.79-36c13.22-18 12.22-21 .92-45.3-8.81-18.9-32.84-57-48.9-72.8C119.9 44 119.9 47 108.83 51.6A160.15 160.15 0 0083 65.37C67 76 58.12 84.83 51.91 98.1s-9 44.38 23.07 102.64 54.57 88.05 101.14 134.49S258.5 406.64 310.85 436c64.76 36.27 89.6 29.2 102.91 23s22.18-15 32.83-31a159.09 159.09 0 0013.8-25.8C465 391.17 468 391.17 451 374z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path>
+                      </svg>
+                    </div>
+                    <div class="header__feature__info"><h6>Get Support</h6><p>123-456-789-10</p></div>
+                  </div>
+                  <form class="header__search__6" action="/search" method="get" role="search">
+                    <label class="visually-hidden" for="home6-header-search">Search our store</label>
+                    <input id="home6-header-search" type="search" name="q" placeholder="Search our store" />
+                  </form>
+                </div>
+              </div>
+              <div class="col-xl-2 col-lg-2 col-md-3 col-5">
+                <div class="headerarea__right"><ul class="headerarea__right__nav">
+                  <li><a href="/account" class="headerarea__icon_link" aria-label="My orders" title="My orders"><i class="far fa-user" aria-hidden="true"></i></a></li>
+                  <li><button type="button" class="headermiddle__bar cursor__pointer border-0 bg-transparent p-0" id="cartOpenBtn" aria-label="Open cart" aria-expanded="false" aria-controls="cartDrawer"><div class="headermiddle__account"><div class="headermiddle__account__img"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon home6-header-icon" viewBox="0 0 512 512" aria-hidden="true"><circle cx="176" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><circle cx="400" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M48 80h64l48 272h256"></path><path d="M160 288h249.44a8 8 0 007.85-6.43l28.8-144a8 8 0 00-7.85-9.57H128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></svg><span id="headerCartCount" class="bigcounter">0</span></div></div></button></li>
+                  <li><h6 class="home__6__middle__header"><strong>Your Cart</strong><br /><span><strong>$ 0.00</strong></span></h6></li>
+                </ul></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="header__bottom desktop__menu__wrapper home6-nav">
+          <div class="container"><div class="row common__row position-relative"><div class="col-xl-12 main_menu_wrap">
+            <div class="headerarea__main__menu"><nav aria-label="Main navigation"><ul>
+              {layout3Nav.map((item) => (
+                <li class:list={[{ active: navActive(item) }]}>
+                  <a class="headerarea__has__dropdown" href={item.href ?? '#'} aria-current={navActive(item) ? 'page' : undefined}>{item.label}{item.badge && <span class="header__label">{item.badge}</span>}</a>
+                  {item.children?.length && <ul class="headerarea__submenu">{item.children.map((child) => <li><a href={child.href ?? '#'}>{child.label}</a></li>)}</ul>}
+                </li>
+              ))}
+            </ul></nav></div>
+          </div></div></div>
+        </div>
+      </>
+    ) : (variant === 'layout2' || variant === 'layout4') && (
+      <>
+        <div class="headerarea header__sticky headerarea__middle home2-header-main">
+          <div class="container desktop__menu__wrapper">
+            <div class="row common__row align-items-center">
+              <div class="col-xl-4 col-lg-4 col-md-4">
+                <div class="header__feature__item">
+                  <div class="header__feature__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                      <path d="M451 374c-15.88-16-54.34-39.35-73-48.76-24.3-12.24-26.3-13.24-45.4.95-12.74 9.47-21.21 17.93-36.12 14.75s-47.31-21.11-75.68-49.39-47.34-61.62-50.53-76.48 5.41-23.23 14.79-36c13.22-18 12.22-21 .92-45.3-8.81-18.9-32.84-57-48.9-72.8C119.9 44 119.9 47 108.83 51.6A160.15 160.15 0 0083 65.37C67 76 58.12 84.83 51.91 98.1s-9 44.38 23.07 102.64 54.57 88.05 101.14 134.49S258.5 406.64 310.85 436c64.76 36.27 89.6 29.2 102.91 23s22.18-15 32.83-31a159.09 159.09 0 0013.8-25.8C465 391.17 468 391.17 451 374z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path>
+                    </svg>
+                  </div>
+                  <div class="header__feature__info">
+                    <h6>Get Support</h6>
+                    <p>123-456-789-10</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-xl-4 col-lg-4 col-md-4 main_menu_wrap">
+                <div class="headerarea__logo">
+                  <a href={homeHref} aria-label="Minimalin home">
+                    <img src={logoUrl} alt="Minimalin" width="150" height="50" />
+                  </a>
+                </div>
+              </div>
+
+              <div class="col-xl-4 col-lg-4 col-md-4">
+                <div class="headerarea__right">
+                  <ul class="headerarea__right__nav">
+                    <li>
+                      <div class="disclosure__button">
+                        <span class="disclosure__button__language">US (USD $) <i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                      </div>
+                    </li>
+                    <li>
+                      <button type="button" class="headerarea__search cursor__pointer" aria-label="Open search" aria-expanded="false" aria-controls="headerSearchPanel">
+                        <svg role="presentation" stroke-width="2" focusable="false" width="22" height="22" class="icon icon-search" viewBox="0 0 22 22" aria-hidden="true">
+                          <circle cx="11" cy="10" r="7" fill="none" stroke="currentColor"></circle>
+                          <path d="m16 15 3 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                      </button>
+                    </li>
+                    <li>
+                      <a href="/account" class="headerarea__icon_link" aria-label="My orders" title="My orders">
+                        <i class="far fa-user" aria-hidden="true"></i>
+                      </a>
+                    </li>
+                    <li>
+                      <button type="button" class="headermiddle__bar cursor__pointer border-0 bg-transparent p-0" id="cartOpenBtn" aria-label="Open cart" aria-expanded="false" aria-controls="cartDrawer">
+                        <div class="headermiddle__account">
+                          <div class="headermiddle__account__img">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                              <circle cx="176" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle>
+                              <circle cx="400" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle>
+                              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M48 80h64l48 272h256"></path>
+                              <path d="M160 288h249.44a8 8 0 007.85-6.43l28.8-144a8 8 0 00-7.85-9.57H128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path>
+                            </svg>
+                            <span id="headerCartCount" class="bigcounter">0</span>
+                          </div>
+                        </div>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="header__bottom desktop__menu__wrapper">
+          <div class="container">
+            <div class="row common__row position-relative">
+              <div class="col-xl-12 main_menu_wrap">
+                <div class="headerarea__main__menu">
+                  <nav aria-label="Main navigation">
+                    <ul>
+                      {layout2Nav.map((item) => {
+                        const active = navActive(item);
+                        const hasChildren = item.children && item.children.length > 0;
+
+                        if (item.isMega) {
+                          return (
+                            <li class:list={['position-static', { active }]}>
+                              <a class="headerarea__has__dropdown" href={item.href} aria-current={active ? 'page' : undefined}>
+                                {item.label}
+                                {item.badge && <span class="header__label">{item.badge}</span>}
+                              </a>
+                              <ul class="headerarea__submenu headerarea__megamenu">
+                                {item.children?.map((group) => (
+                                  <li class="mega__menu__li">
+                                    <a class="menu__title" href={group.href ?? '/products'}>{group.label}</a>
+                                    <ul>
+                                      {group.children?.map((link) => (
+                                        <li><a href={link.href ?? '/products'}>{link.label}</a></li>
+                                      ))}
+                                    </ul>
+                                  </li>
+                                ))}
+                              </ul>
+                            </li>
+                          );
+                        }
+
+                        if (hasChildren) {
+                          return (
+                            <li class:list={[{ active }]}>
+                              <a class="headerarea__has__dropdown" href={item.href ?? '#'} aria-current={active ? 'page' : undefined}>
+                                {item.label}
+                              </a>
+                              <ul class="headerarea__submenu">
+                                {item.children?.map((child) => (
+                                  <li class:list={[{ active: isActive(child.href, currentPath) }]}>
+                                    <a href={child.href ?? '#'}>{child.label}</a>
+                                  </li>
+                                ))}
+                              </ul>
+                            </li>
+                          );
+                        }
+
+                        return (
+                          <li class:list={[{ active }]}>
+                            <a href={item.href} aria-current={active ? 'page' : undefined}>{item.label}</a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  {variant !== 'layout2' && variant !== 'layout4' && variant !== 'layout6' && (
+  <div class:list={['headerarea', 'header__sticky', variantClass, { headerarea__8: variant === 'layout8' }]}>
+    <div class="container desktop__menu__wrapper">
+      <div class="row common__row position-relative">
+        <div class="col-xl-2 col-lg-2 col-md-6">
+          <div class="headerarea__logo">
+            <a href={homeHref}><img src={logoUrl} alt="Minimalin" width={variant === 'layout3' ? 150 : 120} height="40" /></a>
+          </div>
+        </div>
+
+        <div class:list={['col-xl-7 col-lg-7 col-md-6 main_menu_wrap', { 'home5-header-menu': variant === 'layout5' }]}>
+          <div class="headerarea__main__menu">
+            <nav aria-label="Main navigation">
+              <ul>
+                {
+                  mobileNav.map((item) => {
+                    const active = navActive(item);
+                    const hasChildren = item.children && item.children.length > 0;
+
+                    if (item.isMega) {
+                      return (
+                        <li class:list={['position-static', { active }]}>
+                          <a
+                            class="headerarea__has__dropdown"
+                            href={item.href}
+                            aria-current={active ? 'page' : undefined}
+                          >
+                            {item.label}
+                            {item.badge && <span class="header__label">{item.badge}</span>}
+                          </a>
+                          <ul class="headerarea__submenu headerarea__megamenu">
+                            {item.children?.map((group) => (
+                              <li class="mega__menu__li">
+                                <a class="menu__title" href={group.href ?? '/products'}>
+                                  {group.label}
+                                </a>
+                                <ul>
+                                  {group.children?.map((link) => (
+                                    <li>
+                                      <a href={link.href ?? '/products'}>
+                                        {link.label}
+                                        {link.badge && (
+                                          <span class:list={['header__label', link.badgeClass]}>
+                                            {link.badge}
+                                          </span>
+                                        )}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      );
+                    }
+
+                    if (hasChildren) {
+                      return (
+                        <li class:list={[{ active }]}>
+                          <a
+                            class="headerarea__has__dropdown"
+                            href={item.href ?? '#'}
+                            aria-current={active ? 'page' : undefined}
+                          >
+                            {item.label}
+                          </a>
+                          <ul class="headerarea__submenu">
+                            {item.children?.map((child) => (
+                              <li class:list={[{ active: isActive(child.href, currentPath) }]}>
+                                <a href={child.href ?? '#'}>{child.label}</a>
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      );
+                    }
+
+                    return (
+                      <li class:list={[{ active }]}>
+                        <a href={item.href} aria-current={active ? 'page' : undefined}>
+                          {item.label}
+                        </a>
+                      </li>
+                    );
+                  })
+                }
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-3 col-md-6">
+          <div class="headerarea__right">
+            <ul class="headerarea__right__nav">
+              {(variant === 'layout5' || variant === 'layout7' || variant === 'layout9') && (
+                <li class="home5-header-currency">
+                  <div class="disclosure__button">
+                    <span class="disclosure__button__language">US (USD $) <i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                  </div>
+                </li>
+              )}
+              <li>
+                <button type="button" class="headerarea__search cursor__pointer" aria-label="Open search" aria-expanded="false" aria-controls="headerSearchPanel">
+                  <svg role="presentation" stroke-width="2" focusable="false" width="22" height="22" class="icon icon-search" viewBox="0 0 22 22" aria-hidden="true">
+                    <circle cx="11" cy="10" r="7" fill="none" stroke="currentColor"></circle>
+                    <path d="m16 15 3 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </li>
+              <li>
+                <a href="/account" class="headerarea__icon_link" aria-label="My orders" title="My orders">
+                  <i class="far fa-user" aria-hidden="true"></i>
+                </a>
+              </li>
+              {variant !== 'layout5' && variant !== 'layout7' && <li>
+                <a href="/wishlist" class="headerarea__icon_link" aria-label="Wishlist" title="Wishlist">
+                  <i class="far fa-heart"></i>
+                  <span class="header__count_badge" id="headerWishlistCount">0</span>
+                </a>
+              </li>}
+              {variant !== 'layout5' && variant !== 'layout7' && <li>
+                <a href="/compare" class="headerarea__icon_link" aria-label="Compare" title="Compare">
+                  <i class="fas fa-exchange-alt"></i>
+                  <span class="header__count_badge" id="headerCompareCount">0</span>
+                </a>
+              </li>}
+              <li>
+                <button type="button" class="headermiddle__bar cursor__pointer border-0 bg-transparent p-0" id="cartOpenBtn" aria-label="Open cart" aria-expanded="false" aria-controls="cartDrawer">
+                  <div class="headermiddle__account">
+                    <div class="headermiddle__account__img">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                        <circle cx="176" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle>
+                        <circle cx="400" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle>
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M48 80h64l48 272h256"></path>
+                        <path d="M160 288h249.44a8 8 0 007.85-6.43l28.8-144a8 8 0 00-7.85-9.57H128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path>
+                      </svg>
+                      <span id="headerCartCount" class="bigcounter">0</span>
+                    </div>
+                  </div>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  )}
+
+  <div class="container-fluid mob_menu_wrapper headerarea header__sticky">
+    <div class="row align-items-center">
+      <div class="col-sm-4 col-2">
+        <div class="mobile-off-canvas">
+          <button type="button" class="mobile-aside-button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenuPanel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="col-sm-4 col-5">
+        <div class="mobile-logo">
+          <a class="logo__mobile" href={homeHref}><img src={logoUrl} alt="Minimalin" width="100" height="34" /></a>
+        </div>
+      </div>
+      <div class="col-sm-4 col-5">
+        <div class="header-right-wrap">
+          <div class="header__right__inner__wrap d-flex align-items-center justify-content-end">
+            <a href="/account" class="headerarea__icon_link mobile-order-history-link" aria-label="My orders" title="My orders">
+              <i class="far fa-user" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="headermiddle__bar cursor__pointer border-0 bg-transparent p-0 cart-open-btn" aria-label="Open cart" aria-expanded="false" aria-controls="cartDrawer">
+              <div class="headermiddle__account">
+                <div class="headermiddle__account__img">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                    <circle cx="176" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle>
+                    <circle cx="400" cy="416" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle>
+                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M48 80h64l48 272h256"></path>
+                    <path d="M160 288h249.44a8 8 0 007.85-6.43l28.8-144a8 8 0 00-7.85-9.57H128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path>
+                  </svg>
+                  <span class="bigcounter header-cart-count">0</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-off-canvas-active" id="mobileMenuPanel" role="dialog" aria-label="Mobile navigation" aria-modal="true" aria-hidden="true" tabindex="-1">
+    <button type="button" class="mobile-aside-close" aria-label="Close menu"><i class="fa fa-close" aria-hidden="true"></i></button>
+    <div class="header-mobile-aside-wrap">
+      <div class="mobile__logo">
+        <a href={homeHref}><img src={logoUrl} alt="Minimalin" width="100" height="34" /></a>
+      </div>
+
+      <div class="mobile-search">
+        <form class="search-form" action="/search" method="get" role="search">
+          <label class="visually-hidden" for="mobileSearchInput">Search entire store</label>
+          <input id="mobileSearchInput" type="search" name="q" placeholder="Search entire store…" />
+          <button class="button-search" type="submit" aria-label="Search"><i class="fa fa-search"></i></button>
+        </form>
+      </div>
+
+      <nav class="mobile-utility-links" aria-label="Account and shopping links">
+        <ul>
+          <li>
+            <a href="/account">
+              <i class="far fa-user" aria-hidden="true"></i>
+              <span>My Orders</span>
+            </a>
+          </li>
+          <li>
+            <a href="/wishlist">
+              <i class="far fa-heart" aria-hidden="true"></i>
+              <span>Wishlist</span>
+              <span class="header__count_badge mobile-utility-count" id="mobileWishlistCount">0</span>
+            </a>
+          </li>
+          <li>
+            <a href="/compare">
+              <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+              <span>Compare</span>
+              <span class="header__count_badge mobile-utility-count" id="mobileCompareCount">0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="mobile-menu-wrap">
+        <div class="mobile-navigation">
+          <nav aria-label="Mobile navigation">
+            <ul class="mobile-menu">
+              {
+                mobileNav.map((item) => {
+                  const hasChildren = item.children && item.children.length > 0;
+
+                  if (hasChildren && item.isMega) {
+                    return (
+                      <li class="menu-item-has-children">
+                        <a href={item.href ?? '/products'}>{item.label}</a>
+                        <ul class="dropdown">
+                          {item.children?.map((group) => (
+                            <li class="menu-item-has-children">
+                              <a class="menu__title" href={group.href ?? '/products'}>{group.label}</a>
+                              <ul class="dropdown">
+                                {group.children?.map((link) => (
+                                  <li>
+                                    <a href={link.href ?? '/products'}>
+                                      {link.label}
+                                      {link.badge && (
+                                        <span class:list={['header__label', link.badgeClass]}>
+                                          {link.badge}
+                                        </span>
+                                      )}
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    );
+                  }
+
+                  if (hasChildren) {
+                    return (
+                      <li class="menu-item-has-children">
+                        <a href={item.href ?? '#'}>{item.label}</a>
+                        <ul class="dropdown">
+                          {item.children?.map((child) => (
+                            <li>
+                              <a href={child.href ?? '#'}>{child.label}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    );
+                  }
+
+                  return (
+                    <li>
+                      <a href={item.href}>{item.label}</a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      <div class="mobile-curr-lang-wrap">
+        <div class="single-mobile-curr-lang">
+          <button type="button" class="mobile-curr-lang-toggle mobile-language-active" aria-expanded="false" aria-controls="mobileLanguageOptions">Language <i class="fa fa-angle-down" aria-hidden="true"></i></button>
+          <div class="lang-curr-dropdown lang-dropdown-active" id="mobileLanguageOptions" aria-hidden="true">
+            <ul>
+              <li><a href="#">English (US)</a></li>
+              <li><a href="#">English (UK)</a></li>
+              <li><a href="#">Spanish</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-social-wrap">
+        <a class="facebook" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+        <a class="twitter" href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        <a class="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a class="google" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search overlay -->
+  <div class="headersearch__active" id="headerSearchPanel" role="dialog" aria-label="Store search" aria-modal="true" aria-hidden="true" tabindex="-1">
+    <div class="headersearch__active__icon">
+      <button type="button" class="headersearch__active__close" aria-label="Close search">
+        <svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M368 368L144 144M368 144L144 368"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="headersearch__active__input">
+      <form action="/search" method="get" role="search">
+        <div class="header__form__search">
+          <label class="visually-hidden" for="headerSearchInput">Search our store</label>
+          <input id="headerSearchInput" type="search" name="q" value="" placeholder="Search our store" class="input-text" autocomplete="off" />
+          <button type="submit" aria-label="Search"><i class="fa fa-search"></i></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</header>
+
+<div class="body-overlay" aria-hidden="true"></div>
+
+<script>
+  import { getCartCount, initCart, onCartChange } from '@/lib/cart-store';
+
+  const dialogFocusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function trapDialogFocus(event: KeyboardEvent, dialog: HTMLElement): void {
+    if (event.key !== 'Tab') return;
+
+    const focusable = [...dialog.querySelectorAll<HTMLElement>(dialogFocusableSelector)]
+      .filter((element) => element.getClientRects().length > 0);
+    if (!focusable.length) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function readStorageList(key: string): unknown[] {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function updateHeaderCartCount() {
+    const count = getCartCount();
+    const countEl = document.getElementById('headerCartCount');
+    if (countEl) countEl.textContent = String(count);
+    document.querySelectorAll('.header-cart-count').forEach((el) => {
+      el.textContent = String(count);
+    });
+  }
+
+  function updateHeaderSavedCounts() {
+    const wishlistCount = readStorageList('minimalin_wishlist').length;
+    const compareCount = readStorageList('minimalin_compare').length;
+
+    const wishlistEls = document.querySelectorAll<HTMLElement>('#headerWishlistCount, #mobileWishlistCount');
+    const compareEls = document.querySelectorAll<HTMLElement>('#headerCompareCount, #mobileCompareCount');
+
+    const syncBadge = (el: HTMLElement, value: number) => {
+      el.textContent = String(value);
+      el.style.display = 'flex';
+      el.style.visibility = 'visible';
+      el.style.opacity = '1';
+    };
+
+    wishlistEls.forEach((el) => syncBadge(el, wishlistCount));
+    compareEls.forEach((el) => syncBadge(el, compareCount));
+  }
+
+  function initMobileMenu() {
+    const triggers = document.querySelectorAll<HTMLButtonElement>('.mobile-aside-button');
+    const closeBtn = document.querySelector<HTMLButtonElement>('.mobile-aside-close');
+    const container = document.getElementById('mobileMenuPanel');
+    const wrapper = document.body;
+    const overlay = document.querySelector('.body-overlay');
+    let activeTrigger: HTMLButtonElement | null = null;
+
+    const openMenu = (trigger: HTMLButtonElement) => {
+      activeTrigger = trigger;
+      container?.classList.add('inside');
+      container?.setAttribute('aria-hidden', 'false');
+      triggers.forEach((button) => button.setAttribute('aria-expanded', 'true'));
+      wrapper.classList.add('overlay-active');
+      window.setTimeout(() => {
+        if (container?.classList.contains('inside') && !container.contains(document.activeElement)) closeBtn?.focus();
+      }, 100);
+    };
+
+    const closeMenu = (e?: Event) => {
+      e?.preventDefault();
+      if (!container?.classList.contains('inside')) return;
+      container?.classList.remove('inside');
+      container?.setAttribute('aria-hidden', 'true');
+      triggers.forEach((button) => button.setAttribute('aria-expanded', 'false'));
+      wrapper.classList.remove('overlay-active');
+      activeTrigger?.focus();
+    };
+
+    triggers.forEach((trigger) => trigger.addEventListener('click', () => openMenu(trigger)));
+    closeBtn?.addEventListener('click', closeMenu);
+    overlay?.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', (event) => {
+      if (!container?.classList.contains('inside')) return;
+      if (event.key === 'Escape') {
+        closeMenu();
+        return;
+      }
+      trapDialogFocus(event, container);
+    });
+
+    const mobileMenu = document.querySelector<HTMLElement>('.mobile-menu');
+    if (!mobileMenu) return;
+
+    let submenuIndex = 0;
+    mobileMenu.querySelectorAll('.dropdown').forEach((sub) => {
+      const parent = sub.parentElement;
+      const submenuId = `mobile-menu-submenu-${submenuIndex++}`;
+      sub.id = submenuId;
+      sub.setAttribute('aria-hidden', 'true');
+      if (parent && !parent.querySelector('.menu-expand')) {
+        const expand = document.createElement('button');
+        expand.type = 'button';
+        expand.className = 'menu-expand';
+        expand.innerHTML = '<i></i>';
+        const label = parent.querySelector(':scope > a')?.textContent?.trim() || 'menu';
+        expand.setAttribute('aria-label', `Expand ${label} submenu`);
+        expand.setAttribute('aria-controls', submenuId);
+        expand.setAttribute('aria-expanded', 'false');
+        parent.insertBefore(expand, sub);
+      }
+      (sub as HTMLElement).style.display = 'none';
+    });
+
+    const setSubmenuOpen = (item: HTMLElement, isOpen: boolean) => {
+      const submenu = item.querySelector<HTMLElement>(':scope > .dropdown');
+      if (!submenu) return;
+
+      item.classList.toggle('active', isOpen);
+      submenu.style.display = isOpen ? 'block' : 'none';
+      submenu.setAttribute('aria-hidden', String(!isOpen));
+
+      const toggle = item.querySelector<HTMLButtonElement>(':scope > .menu-expand');
+      toggle?.setAttribute('aria-expanded', String(isOpen));
+      const label = item.querySelector(':scope > a')?.textContent?.trim() || 'menu';
+      toggle?.setAttribute('aria-label', `${isOpen ? 'Collapse' : 'Expand'} ${label} submenu`);
+
+      if (!isOpen) {
+        submenu.querySelectorAll<HTMLElement>('.dropdown').forEach((nestedSubmenu) => {
+          nestedSubmenu.style.display = 'none';
+          nestedSubmenu.setAttribute('aria-hidden', 'true');
+        });
+        submenu.querySelectorAll<HTMLElement>('.menu-item-has-children').forEach((nestedItem) => {
+          nestedItem.classList.remove('active');
+          nestedItem.querySelector<HTMLButtonElement>(':scope > .menu-expand')
+            ?.setAttribute('aria-expanded', 'false');
+          const nestedLabel = nestedItem.querySelector(':scope > a')?.textContent?.trim() || 'menu';
+          nestedItem.querySelector<HTMLButtonElement>(':scope > .menu-expand')
+            ?.setAttribute('aria-label', `Expand ${nestedLabel} submenu`);
+        });
+      }
+    };
+
+    mobileMenu.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const expand = target.closest<HTMLButtonElement>('.menu-expand');
+      const link = target.closest<HTMLAnchorElement>('a');
+      const item = (expand ?? link)?.closest<HTMLElement>('.menu-item-has-children');
+      if (!item) return;
+
+      if (expand || (link && (!link.getAttribute('href') || link.getAttribute('href') === '#'))) {
+        event.preventDefault();
+        const toggle = item.querySelector<HTMLButtonElement>(':scope > .menu-expand');
+        const isOpen = toggle?.getAttribute('aria-expanded') === 'true';
+        setSubmenuOpen(item, !isOpen);
+
+        if (!isOpen) {
+          item.parentElement?.querySelectorAll<HTMLElement>(':scope > .menu-item-has-children').forEach((sibling) => {
+            if (sibling !== item) setSubmenuOpen(sibling, false);
+          });
+        }
+      }
+    });
+
+    const bindMobileDropdown = (triggerSelector: string, dropdownSelector: string) => {
+      const trigger = document.querySelector<HTMLButtonElement>(triggerSelector);
+      const dropdown = document.querySelector<HTMLElement>(dropdownSelector);
+      trigger?.addEventListener('click', () => {
+        if (!dropdown) return;
+        const isOpen = dropdown.style.display === 'block';
+        dropdown.style.display = isOpen ? 'none' : 'block';
+        dropdown.setAttribute('aria-hidden', String(isOpen));
+        trigger.setAttribute('aria-expanded', String(!isOpen));
+      });
+    };
+
+    bindMobileDropdown('.mobile-language-active', '.lang-dropdown-active');
+  }
+
+  function initSearch() {
+    const triggers = document.querySelectorAll<HTMLButtonElement>('.headerarea__search');
+    const container = document.getElementById('headerSearchPanel');
+    const closeBtn = document.querySelector<HTMLButtonElement>('.headersearch__active__close');
+    const searchInput = document.getElementById('headerSearchInput');
+    let activeTrigger: HTMLButtonElement | null = null;
+
+    const closeSearch = () => {
+      if (!container?.classList.contains('inside')) return;
+      container.classList.remove('inside');
+      container.setAttribute('aria-hidden', 'true');
+      triggers.forEach((button) => button.setAttribute('aria-expanded', 'false'));
+      activeTrigger?.focus();
+    };
+
+    triggers.forEach((t) => {
+      t.addEventListener('click', () => {
+        activeTrigger = t;
+        container?.classList.add('inside');
+        container?.setAttribute('aria-hidden', 'false');
+        triggers.forEach((button) => button.setAttribute('aria-expanded', 'true'));
+        requestAnimationFrame(() => {
+          if (container?.classList.contains('inside')) searchInput?.focus();
+        });
+      });
+    });
+
+    closeBtn?.addEventListener('click', closeSearch);
+    document.addEventListener('keydown', (event) => {
+      if (!container?.classList.contains('inside')) return;
+      if (event.key === 'Escape') {
+        closeSearch();
+        return;
+      }
+      trapDialogFocus(event, container);
+    });
+  }
+
+  function initStickyHeader() {
+    const stickyEls = document.querySelectorAll('.header__sticky');
+    const onScroll = () => {
+      const scroll = window.scrollY;
+      stickyEls.forEach((el) => {
+        if (scroll < 245) el.classList.remove('sticky');
+        else el.classList.add('sticky');
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  function initCartButtons() {
+    document.querySelectorAll<HTMLButtonElement>('#cartOpenBtn, .cart-open-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        window.__minimalinOpenCart?.(button);
+      });
+    });
+  }
+
+  initMobileMenu();
+  initSearch();
+  initStickyHeader();
+  initCartButtons();
+  updateHeaderCartCount();
+  updateHeaderSavedCounts();
+  onCartChange(updateHeaderCartCount);
+  void initCart();
+  window.addEventListener('wishlist:updated', updateHeaderSavedCounts);
+  window.addEventListener('compare:updated', updateHeaderSavedCounts);
+</script>
+
+<style>
+  header .headerarea.transparent-header .headerarea__main__menu nav ul > li > a,
+  header .headerarea.absolute-header .headerarea__main__menu nav ul > li > a {
+    color: inherit;
+  }
+</style>

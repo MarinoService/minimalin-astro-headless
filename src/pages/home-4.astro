@@ -1,0 +1,364 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { blogPosts } from '@/data/blog';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { testimonials } from '@/data/testimonials';
+import { getImageUrl } from '@/lib/assets';
+import type { Product } from '@/types';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+
+const heroSlides = [
+  'herobanner/main_herobanner__7.png',
+  'herobanner/main_herobanner__6.png',
+  'herobanner/main_herobanner__8.png',
+];
+
+const trendingProducts: Product[] = products.slice(0, 6).map((product, index) => ({
+  ...product,
+  image: `grid/grid__${[23, 25, 27, 24, 26, 28][index]}.png`,
+  secondaryImage: `grid/grid__${[24, 26, 28, 25, 27, 23][index]}.png`,
+}));
+
+const beautyBenefits = [
+  'Seamless Coverage',
+  'Long-Lasting',
+  'Skin-Nourishing',
+  'Variety of Shades',
+  'Radiant Glow',
+];
+
+const brandImages = Array.from({ length: 7 }, (_, index) => `brand/brand-logo-${index + 1}.png`);
+const latestPosts = blogPosts.slice(0, 6);
+const instagramImages = [
+  'instagram/gallery-1.jpg',
+  'instagram/gallery-2.jpg',
+  'instagram/gallery-3.jpg',
+  'instagram/gallery-4.jpg',
+  'instagram/gallery-6.jpg',
+  'instagram/gallery-7.jpg',
+];
+const serviceFeatures = [
+  { icon: 'feature/feature__1.svg', title: 'Free Shipping', text: 'On orders over $99.' },
+  { icon: 'feature/feature__2.svg', title: 'Money Back', text: 'Money back in 15 days..' },
+  { icon: 'feature/feature__3.svg', title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { icon: 'feature/feature__4.svg', title: 'Online Support', text: 'Ensure the product quality.' },
+];
+---
+
+<BaseLayout
+  title="Home 4 | Minimalin"
+  description="Discover natural skincare, beauty essentials, and radiant everyday care at Minimalin."
+  currentPath={currentPath}
+  headerVariant="layout4"
+>
+  <main class="home-4-page">
+    <section class="herobanner herobanner__3" aria-label="Natural skincare collection">
+      <div class="herobannerarea__slider slider__default__arrow herobanner__arrow slider__default__dot herobanner__dot">
+        {heroSlides.map((image) => (
+          <div class="herobannerarea__slider__single position-relative">
+            <div class="herobannerarea__slider__image">
+              <img class="img-fluid" src={getImageUrl(image)} alt="Natural face skincare collection" />
+            </div>
+            <div class="herobanner__inner__3">
+              <div class="herobanner__text__wraper herobanner__text__wraper--3 ltn__slide-animation">
+                <h4 class="herobanner__small__title">Natural Collection</h4>
+                <h1 class="herobanner__title animated"><strong>Face Skincare</strong></h1>
+                <div class="herobanner__text animated">
+                  <p>Enchanting Styles for Dreamy Souls.</p>
+                </div>
+                <div class="herobanner__button animated">
+                  <a href="/products" class="default__button btn__pink">Shop Now</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="feture__section sp_top_80" aria-labelledby="home-4-trending" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="section__title text-center">
+              <h2 id="home-4-trending">Trending Products.</h2>
+            </div>
+          </div>
+        </div>
+        <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+          {trendingProducts.map((product) => (
+            <div class="col-xl-3 column__custom__class">
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="feture__section__button text-center">
+              <a class="default__button btn__pink" href="/products">View All</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about sp_top_80 sp_bottom_80" aria-labelledby="home-4-youth-serum" data-reveal>
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__img">
+              <img src={getImageUrl('about/about__8.jpg')} alt="PureRadiance Youth Serum skincare" loading="lazy" />
+            </div>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__text">
+              <h2 id="home-4-youth-serum">PureRadiance Youth Serum<span>.</span></h2>
+              <p>
+                Experience the age-defying power of PureRadiance Youth Serum. This skincare marvel is meticulously
+                formulated to rejuvenate and replenish your skin&apos;s youthful glow.
+              </p>
+              <p>
+                With a potent blend of natural ingredients and advanced technology, it diminishes fine lines and
+                restores elasticity.
+              </p>
+              <div class="about__button">
+                <a class="default__button btn__pink" href="/products">Shop Now</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about sp_bottom_80" aria-labelledby="home-4-face-cream" data-reveal>
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__text">
+              <h2 id="home-4-face-cream">Luminance Renewal Face Cream<span>.</span></h2>
+              <p>
+                Rediscover your skin&apos;s natural luminance with our Luminance Renewal Face Cream. This luxurious
+                formula is designed to deeply nourish, hydrate, and revitalize your skin.
+              </p>
+              <p>
+                Packed with potent antioxidants and age-defying ingredients, it minimizes the signs of aging and leaves
+                your complexion smoother.
+              </p>
+              <div class="about__button">
+                <a class="default__button btn__pink" href="/products">Shop Now</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__img">
+              <img src={getImageUrl('about/about__7.jpg')} alt="Luminance Renewal Face Cream" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cowndown__banner cowndown__banner__4 sp_bottom_90 sp_top_90" aria-label="Limited-time offer" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="cowndown__banner__inner">
+              <h3>Hurry Up!</h3>
+              <div class="cowndown__banner__title">
+                <h2><strong>Best Offer - Up to 50%</strong></h2>
+              </div>
+              <p>Explore our latest New Arrivals &amp; unlock discounts of up to 50% off!</p>
+              <div class="cowndown__banner__cowndown" role="timer" aria-label="Limited-time offer countdown">
+                <div class="count"><p data-offer-days>00</p><span>Days</span></div>
+                <div class="count"><p data-offer-hours>00</p><span>Hours</span></div>
+                <div class="count"><p data-offer-minutes>00</p><span>Min</span></div>
+                <div class="count"><p data-offer-seconds>00</p><span>Sec</span></div>
+              </div>
+              <div class="cowndown__banner__button">
+                <a class="default__button" href="/products">Shop Now</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="coundown__img__4">
+        <img class="coundown__img__1" src={getImageUrl('banner/coundown__3.png')} alt="" loading="lazy" />
+        <img class="coundown__img__2" src={getImageUrl('banner/condown__2.png')} alt="" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="before__after sp_top_80" aria-labelledby="home-4-foundation" data-reveal>
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div class="before-after-wrap">
+              <span class="before__after__common before__class">Before</span>
+              <figure style={`background-image: url("${getImageUrl('about/after.jpg')}")`}>
+                <div
+                  id="compare"
+                  class="before-after__compare"
+                  data-before-after-compare
+                  style={`background-image: url("${getImageUrl('about/before.jpg')}"); width: 50%`}
+                ></div>
+              </figure>
+              <input
+                id="slider"
+                class="before-after__slider"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Compare before and after foundation results"
+                data-before-after-slider
+              />
+              <span class="before__after__common after__class">After</span>
+            </div>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div class="about__4">
+              <h2 id="home-4-foundation"><strong>Flawless Finish Foundation<span>.</span></strong></h2>
+              <p>
+                Discover the secret to a flawless complexion with our Flawless Finish Foundation. This exceptional
+                foundation offers a seamless, long-lasting, and radiant finish, leaving you looking and feeling your best.
+              </p>
+              <ul class="about__4__list">
+                {beautyBenefits.map((benefit) => <li>{benefit}</li>)}
+              </ul>
+              <div class="about__4__button">
+                <a class="default__button btn__pink" href="/products">Shop Now</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="brand sp_bottom_80 sp_top_80" aria-label="Featured brands" data-reveal>
+      <div class="container">
+        <div class="brand__wraper brand__slider__active">
+          {brandImages.map((image) => (
+            <div class="brand__single">
+              <div class="brand__img">
+                <img src={getImageUrl(image)} alt="Featured beauty brand" loading="lazy" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonial testimonial__2 sp_bottom_100 sp_top_80" aria-label="Customer testimonials" data-reveal>
+      <div class="container">
+        <div class="row testimonial__slider__active slider__default__arrow slider__default__dot">
+          {testimonials.map((testimonial) => (
+            <div class="col-xl-12">
+              <figure class="testimonial__inner text-center">
+                <div class="testimonial__img"><i class="fa fa-quote-right" aria-hidden="true"></i></div>
+                <figcaption class="testimonial__info">
+                  <p>{testimonial.quote}</p>
+                  <h4>{testimonial.author}</h4>
+                </figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="feature__2 feature__3 sp_top_80" aria-label="Shopping benefits" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="feature__border">
+              {serviceFeatures.map((feature) => (
+                <div class="feature__2__single feature__3__single">
+                  <div class="feature__2__icon"><img src={getImageUrl(feature.icon)} alt="" loading="lazy" /></div>
+                  <div class="feature__2__text">
+                    <h4>{feature.title}</h4>
+                    <p>{feature.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog sp_bottom_50 sp_top_80" aria-labelledby="home-4-latest-blog" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="section__title text-center">
+              <h2 id="home-4-latest-blog">Latest Blog</h2>
+            </div>
+          </div>
+        </div>
+        <div class="row row__custom__class blog__slider__active slider__default__arrow">
+          {latestPosts.map((post) => <BlogCard post={post} variant="slider" />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="instagram" aria-labelledby="home-4-instagram" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="section__title text-center">
+            <h2 id="home-4-instagram">Follow on Instagram</h2>
+            <p><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">@marino-themes</a></p>
+          </div>
+        </div>
+      </div>
+      <div class="instagram__img__wraper">
+        <div class="row row__custom__class instagram__slider__active slider__default__arrow slider__default__arrow--2">
+          {instagramImages.map((image) => (
+            <div class="col-sm-12 column__custom__class">
+              <div class="instagram__img">
+                <a class="popup__img" href={getImageUrl(image)}>
+                  <img src={getImageUrl(image)} alt="Minimalin on Instagram" loading="lazy" />
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const beforeAfterSlider = document.querySelector<HTMLInputElement>('[data-before-after-slider]');
+  const beforeAfterCompare = document.querySelector<HTMLElement>('[data-before-after-compare]');
+  beforeAfterSlider?.addEventListener('input', () => {
+    if (beforeAfterCompare && beforeAfterSlider) {
+      beforeAfterCompare.style.width = `${beforeAfterSlider.value}%`;
+    }
+  });
+
+  const offerEnd = new Date('2027-01-01T00:00:00').getTime();
+  const updateOfferCountdown = () => {
+    const remaining = Math.max(0, offerEnd - Date.now());
+    const units: [string, number][] = [
+      ['days', 86_400_000],
+      ['hours', 3_600_000],
+      ['minutes', 60_000],
+      ['seconds', 1_000],
+    ];
+    let remainder = remaining;
+    units.forEach(([unit, duration]) => {
+      const value = Math.floor(remainder / duration);
+      remainder %= duration;
+      const output = document.querySelector<HTMLElement>(`[data-offer-${unit}]`);
+      if (output) output.textContent = String(value).padStart(2, '0');
+    });
+  };
+  updateOfferCountdown();
+  window.setInterval(updateOfferCountdown, 1000);
+</script>

@@ -1,0 +1,199 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { testimonials } from '@/data/testimonials';
+import { getImageUrl } from '@/lib/assets';
+import type { Product } from '@/types';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+const features = [
+  { icon: 'fa-running', title: 'Fitness Tracking', text: 'Monitor your daily activity, heart rate, steps, and calories burned.' },
+  { icon: 'fa-battery-full', title: 'Long Battery Life', text: 'Stay connected longer with dependable, all-day battery power.' },
+  { icon: 'fa-heartbeat', title: 'Health Monitoring', text: 'Keep an eye on your wellbeing with smart health insights.' },
+  { icon: 'fa-moon', title: 'Sleep Tracking', text: 'Understand your rest with detailed sleep tracking.' },
+  { icon: 'fa-tint', title: 'Water Resistance', text: 'Ready for workouts and everyday adventures.' },
+  { icon: 'fa-phone', title: 'Call Handling', text: 'Take important calls right from your wrist.' },
+];
+const collectionProducts: Product[] = [
+  { ...products[2], id: 'home8-watch-1', slug: 'ultimate-smart-watch', name: 'F. Ultimate Smart Watch', image: 'grid/grid__23.png', secondaryImage: 'grid/grid__24.png' },
+  { ...products[2], id: 'home8-watch-2', slug: 'smart-watch-fitness-edition', name: 'Smart Watch Fitness Edition', image: 'grid/grid__21.png', secondaryImage: 'grid/grid__22.png' },
+  { ...products[2], id: 'home8-watch-3', slug: 'minimal-smart-watch', name: 'Minimal Smart Watch', image: 'grid/grid__19.png', secondaryImage: 'grid/grid__20.png' },
+  { ...products[2], id: 'home8-watch-4', slug: 'everyday-smart-watch', name: 'Everyday Smart Watch', image: 'grid/grid__17.png', secondaryImage: 'grid/grid__18.png' },
+];
+const benefits = [
+  { icon: 'feature/feature__1.svg', title: 'Free Shipping', text: 'On orders over $99.' },
+  { icon: 'feature/feature__2.svg', title: 'Money Back', text: 'Money back in 15 days..' },
+  { icon: 'feature/feature__3.svg', title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { icon: 'feature/feature__4.svg', title: 'Online Support', text: 'Ensure the product quality.' },
+];
+---
+
+<BaseLayout
+  title="Home 8 | Minimalin Smartwatch"
+  description="Discover the Minimalin smartwatch, featuring fitness tracking, health monitoring, and a refined everyday design."
+  currentPath={currentPath}
+  headerVariant="layout8"
+>
+  <main class="home-8-page">
+    <section class="herobanner herobanner__8" aria-label="Minimalin smartwatch">
+      <div class="container-fluid">
+        <div class="herobanner__inner">
+          <div class="container">
+            <div class="row align-items-center">
+              <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+                <div class="herobanner__text__wraper">
+                  <h1 class="herobanner__title herobanner__title__color"><strong>Sleek &amp; Stylish Smartwatch</strong></h1>
+                  <div class="herobanner__text herobanner__text__color"><p>The Ultimate Smartwatch for Tech Enthusiasts.</p></div>
+                  <div class="herobanner__button"><a href="/products/ultimate-smart-watch" class="default__button">Shop Now</a></div>
+                </div>
+              </div>
+              <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+                <div class="herobanner__img"><img src={getImageUrl('herobanner/herobanner__7.png')} alt="Minimalin smartwatch" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about sp_top_80 sp_bottom_80" aria-labelledby="home-8-about">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__img"><img src={getImageUrl('about/about__10.jpg')} alt="Minimalin smartwatch in a clean studio setting" loading="lazy" /></div>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__text">
+              <h2 id="home-8-about">Minimal<span class="red__color">in</span> Smartwatch</h2>
+              <p>Elevate your lifestyle with our cutting-edge smartwatch. Seamlessly blend style and technology while staying connected, tracking fitness goals, and enjoying an array of convenient features. Discover the future of wearables today.</p>
+              <div class="about__button"><a class="default__button" href="/products/ultimate-smart-watch">View More</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feture__8 home8-features" aria-label="Smartwatch features">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-4 col-lg-4 col-md-12 col-12">
+            <div class="row justify-content-center">
+              {features.slice(0, 3).map((feature) => (
+                <div class="col-xl-12 col-md-4">
+                  <article class="feture__8__wraper">
+                    <div class="feture__8__text"><h2>{feature.title}</h2><p>{feature.text}</p></div>
+                    <div class="feture__8__icon"><i class:list={['fas', feature.icon]} aria-hidden="true"></i></div>
+                  </article>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="col-xl-4 col-lg-4 col-md-12 col-12">
+            <div class="feature__8__img"><img src={getImageUrl('feature/feature__5.png')} alt="Smartwatch with interchangeable straps" loading="lazy" /></div>
+          </div>
+          <div class="col-xl-4 col-lg-4 col-md-12 col-12">
+            <div class="row justify-content-center">
+              {features.slice(3).map((feature) => (
+                <div class="col-xl-12 col-md-4">
+                  <article class="feture__8__wraper feture__8__wraper--left">
+                    <div class="feture__8__icon"><i class:list={['fas', feature.icon]} aria-hidden="true"></i></div>
+                    <div class="feture__8__text"><h2>{feature.title}</h2><p>{feature.text}</p></div>
+                  </article>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="video sp_bottom_80 sp_top_80" aria-label="Watch the product video">
+      <div class="container">
+        <div class="row"><div class="col-xl-12">
+          <div class="video__img">
+            <img src={getImageUrl('about/video-banner__2.jpg')} alt="Minimalin smartwatch feature video" loading="lazy" />
+            <div class="video__icon"><a class="video-btn" href="https://www.youtube.com/watch?v=JQpk-DoMn3I" aria-label="Play smartwatch video"><i class="fa fa-play" aria-hidden="true"></i></a></div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <section class="about sp_bottom_80 home8-about-reverse" aria-labelledby="home-8-everything">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__text">
+              <h2 id="home-8-everything">All in One Smartwatch</h2>
+              <p>Elevate your lifestyle with our cutting-edge smartwatch. Seamlessly blend style and technology while staying connected, tracking fitness goals, and enjoying an array of convenient features. Discover the future of wearables today.</p>
+              <div class="about__button"><a class="default__button" href="/products/ultimate-smart-watch">View More</a></div>
+            </div>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="about__img"><img src={getImageUrl('about/about__11.jpg')} alt="Smartwatch designed for all-day use" loading="lazy" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonial sp_bottom_80" aria-label="Customer testimonials">
+      <div class="container testimonial__color testimonial__color__5">
+        <div class="row testimonial__slider__active slider__default__arrow slider__default__dot slider__default__dot--2">
+          {testimonials.map((testimonial) => (
+            <div class="col-xl-12">
+              <figure class="testimonial__inner testimonial__padding text-center">
+                <div class="testimonial__img"><i class="fa fa-quote-right" aria-hidden="true"></i></div>
+                <figcaption class="testimonial__info"><p>{testimonial.quote}</p><h4>{testimonial.author}</h4></figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="feture__section sp_bottom_80" aria-labelledby="home-8-collection">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center">
+          <h2 id="home-8-collection"><strong>Our Collection</strong></h2>
+        </div></div></div>
+        <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+          {collectionProducts.map((product) => (
+            <div class="col-xl-3 column__custom__class"><ProductCard product={product} /></div>
+          ))}
+        </div>
+        <div class="col-xl-12"><div class="feture__section__button text-center"><a class="default__button" href="/products">View All</a></div></div>
+      </div>
+    </section>
+
+    <section class="newslatter sp_bottom_80" aria-labelledby="home-8-newsletter">
+      <div class="container newslatter__8">
+        <div class="row"><div class="col-xl-8 offset-lg-2">
+          <div class="newslatter__inner text-center">
+            <h2 id="home-8-newsletter">Newsletter</h2>
+            <p>Learn about our most recent news, updates, and deals by subscribing.</p>
+            <div class="newslatter__input sp_top_20">
+              <label class="visually-hidden" for="home-8-newsletter-email">Email address</label>
+              <input id="home-8-newsletter-email" name="email" type="email" placeholder="email@example.com" required />
+              <button class="default__button" type="button">Subscribe</button>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <section class="feature__2 feature__3 sp_bottom_80 home8-benefits" aria-label="Shopping benefits">
+      <div class="container"><div class="row"><div class="col-xl-12"><div class="feature__border">
+        {benefits.map((benefit) => (
+          <div class="feature__2__single feature__3__single">
+            <div class="feature__2__icon"><img src={getImageUrl(benefit.icon)} alt="" loading="lazy" /></div>
+            <div class="feature__2__text"><h4>{benefit.title}</h4><p>{benefit.text}</p></div>
+          </div>
+        ))}
+      </div></div></div></div>
+    </section>
+  </main>
+</BaseLayout>

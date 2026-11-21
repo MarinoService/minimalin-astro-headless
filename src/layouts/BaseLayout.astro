@@ -1,0 +1,608 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import CartDrawer from '@/components/layout/CartDrawer.astro';
+
+import poppins400 from '@/assets/fonts/poppins-400.woff2?url';
+import poppins600 from '@/assets/fonts/poppins-600.woff2?url';
+import poppins700 from '@/assets/fonts/poppins-700.woff2?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  headerVariant?:
+    | 'default'
+    | 'transparent'
+    | 'absolute'
+    | 'layout2'
+    | 'layout3'
+    | 'layout4'
+    | 'layout5'
+    | 'layout6'
+    | 'layout7'
+    | 'layout8'
+    | 'layout9';
+  currentPath?: string;
+}
+
+const {
+  title,
+  description = 'Minimalin — a modern eCommerce theme for fashion, beauty, electronics, and jewelry.',
+  ogImage = '/og-image.jpg',
+  headerVariant = 'default',
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const siteOrigin = Astro.site?.origin ?? 'https://minimalin.com';
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href;
+const ogImageAbsolute = ogImage.startsWith('http')
+  ? ogImage
+  : new URL(ogImage, siteOrigin).href;
+
+const fontAwesomeCdn =
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css';
+const futuraCdn = 'https://fonts.cdnfonts.com/css/futura-std-4';
+const themeFontsCdn =
+  'https://fonts.googleapis.com/css2?family=Bungee&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lato:ital,wght@0,100..900;1,100..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap';
+---
+
+<!doctype html>
+<html lang="en" class:list={{
+  'is_dark': headerVariant === 'layout9',
+  'layout__2': headerVariant === 'layout2',
+  'layout__3': headerVariant === 'layout3',
+  'layout__4': headerVariant === 'layout4',
+  'layout__5': headerVariant === 'layout5',
+  'layout__6': headerVariant === 'layout6',
+  'layout__7': headerVariant === 'layout7',
+  'layout__8': headerVariant === 'layout8',
+}}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageAbsolute} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageAbsolute} />
+
+    <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={poppins700} as="font" type="font/woff2" crossorigin />
+
+    <link rel="preload" as="style" id="fontAwesomeId" href={fontAwesomeCdn} />
+    <link rel="preload" as="style" id="futuraFontId" href={futuraCdn} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={themeFontsCdn} />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/magnific-popup.min.css" />
+
+    <script is:inline>
+      (function () {
+        function activateStylesheet(link) {
+          if (link && link.rel !== 'stylesheet') link.rel = 'stylesheet';
+        }
+        ['fontAwesomeId', 'futuraFontId'].forEach(function (id) {
+          var link = document.getElementById(id);
+          if (!link) return;
+          link.addEventListener('load', function () {
+            activateStylesheet(link);
+          });
+          if (link.sheet) activateStylesheet(link);
+        });
+      })();
+    </script>
+    <noscript>
+      <link rel="stylesheet" href={fontAwesomeCdn} />
+      <link rel="stylesheet" href={futuraCdn} />
+    </noscript>
+
+    <slot name="head" />
+  </head>
+  <body class="main_wrapper">
+    <Header variant={headerVariant} currentPath={currentPath} />
+    <slot />
+    <Footer />
+    <CartDrawer />
+
+    <script>
+      import { addItem } from '@/lib/cart-store';
+
+      interface SavedProduct {
+        id: string;
+        slug: string;
+        name: string;
+        price: number;
+        image: string;
+      }
+
+      interface CartEntry extends SavedProduct {
+        quantity: number;
+      }
+
+      const isSavedProduct = (value: unknown): value is SavedProduct => {
+        if (typeof value !== 'object' || value === null) return false;
+        const item = value as Record<string, unknown>;
+        return (
+          typeof item.id === 'string' &&
+          typeof item.slug === 'string' &&
+          typeof item.name === 'string' &&
+          typeof item.price === 'number' &&
+          Number.isFinite(item.price) &&
+          typeof item.image === 'string'
+        );
+      };
+
+      const isCartEntry = (value: unknown): value is CartEntry =>
+        isSavedProduct(value) &&
+        'quantity' in value &&
+        typeof value.quantity === 'number' &&
+        Number.isInteger(value.quantity) &&
+        value.quantity > 0;
+
+      const getSavedProduct = (element: HTMLElement): SavedProduct | null => {
+        const { productId: id, productSlug: slug, productName: name, productImage: image } =
+          element.dataset;
+        const price = Number(element.dataset.productPrice);
+
+        if (!id || !slug || !name || !image || !Number.isFinite(price)) return null;
+        return { id, slug, name, price, image };
+      };
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+      );
+
+      document.querySelectorAll('[data-reveal]').forEach((el) => {
+        revealObserver.observe(el);
+      });
+
+      const addToCart = (item: SavedProduct, quantity = 1): void => {
+        const cartKey = 'minimalin-cart';
+        let cart: CartEntry[] = [];
+
+        try {
+          const stored = localStorage.getItem(cartKey);
+          const parsed: unknown = stored ? JSON.parse(stored) : [];
+          cart = Array.isArray(parsed) ? parsed.filter(isCartEntry) : [];
+        } catch {
+          cart = [];
+        }
+
+        const existing = cart.find((entry) => entry.id === item.id);
+        if (existing) {
+          existing.quantity += quantity;
+        } else {
+          cart.push({ ...item, quantity });
+        }
+
+        localStorage.setItem(cartKey, JSON.stringify(cart));
+        window.dispatchEvent(new CustomEvent('cart:updated', { detail: { items: cart } }));
+      };
+
+      const readStorageList = (key: string): SavedProduct[] => {
+        try {
+          const raw = localStorage.getItem(key);
+          const parsed: unknown = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.filter(isSavedProduct) : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const writeStorageList = (key: string, items: SavedProduct[]): void => {
+        localStorage.setItem(key, JSON.stringify(items));
+      };
+
+      const syncFavoriteButtonState = (button: HTMLButtonElement, isActive: boolean): void => {
+        const icon = button.querySelector('i');
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+        button.setAttribute('title', isActive ? 'Remove from Wishlist' : 'Add To Wishlist');
+        button.setAttribute('aria-label', isActive ? `Remove ${button.dataset.productName} from wishlist` : `Add ${button.dataset.productName} to wishlist`);
+
+        if (icon) {
+          icon.classList.toggle('fas', isActive);
+          icon.classList.toggle('far', !isActive);
+          icon.classList.toggle('fa-heart', true);
+        }
+      };
+
+      const syncCompareButtonState = (button: HTMLButtonElement, isActive: boolean): void => {
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+        button.setAttribute('title', isActive ? 'Remove from Compare' : 'Add To Compare');
+        button.setAttribute('aria-label', isActive ? `Remove ${button.dataset.productName} from compare` : `Add ${button.dataset.productName} to compare`);
+      };
+
+      const attachProductCardSwatches = () => {
+        document
+          .querySelectorAll<HTMLButtonElement>('.grid__wraper__color .swatch-button')
+          .forEach((button) => {
+            if (button.dataset.swatchHandlerAttached === 'true') return;
+            button.dataset.swatchHandlerAttached = 'true';
+
+            button.addEventListener('click', () => {
+              const wrapper = button.closest('.grid__wraper');
+              if (!wrapper) return;
+
+              const primaryImage = wrapper.querySelector<HTMLImageElement>(
+                '.grid__wraper__img__inner .primary__image',
+              );
+              const secondaryImage = wrapper.querySelector<HTMLImageElement>(
+                '.grid__wraper__img__inner .secondary__image',
+              );
+              const addToCartForm = wrapper.querySelector<HTMLFormElement>('.add-to-cart-form');
+              const imageSrc = button.dataset.swatchImage;
+              const listItem = button.closest('li');
+
+              if (!primaryImage || !imageSrc) return;
+
+              primaryImage.src = imageSrc;
+              if (secondaryImage) {
+                secondaryImage.src = imageSrc;
+              }
+              if (addToCartForm) {
+                addToCartForm.dataset.productImage = imageSrc;
+              }
+
+              wrapper
+                .querySelectorAll<HTMLLIElement>('.grid__wraper__color li.selected')
+                .forEach((selected) => {
+                  selected.classList.remove('selected');
+                });
+
+              if (listItem) {
+                listItem.classList.add('selected');
+              }
+            });
+          });
+      };
+
+      const attachProductCardCartHandlers = () => {
+        document.querySelectorAll<HTMLFormElement>('.add-to-cart-form').forEach((form) => {
+          if (form.dataset.cartHandlerAttached === 'true') return;
+          form.dataset.cartHandlerAttached = 'true';
+
+          form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const item = getSavedProduct(form);
+            if (!item) return;
+            const variantId = form.dataset.variantId;
+            if (variantId) {
+              void addItem(variantId, 1);
+            } else {
+              addToCart(item);
+              window.__minimalinOpenCart?.();
+            }
+          });
+        });
+      };
+
+      const attachProductCardWishListHandlers = () => {
+        document.querySelectorAll<HTMLButtonElement>('.wishlist-toggle').forEach((button) => {
+          if (button.dataset.wishlistHandlerAttached === 'true') return;
+          button.dataset.wishlistHandlerAttached = 'true';
+
+          const key = 'minimalin_wishlist';
+          const entry = getSavedProduct(button);
+          if (!entry) return;
+
+          const currentList = readStorageList(key);
+          const isActive = currentList.some((item) => item.id === entry.id);
+          syncFavoriteButtonState(button, isActive);
+
+          button.addEventListener('click', () => {
+            const list = readStorageList(key);
+            const exists = list.some((item) => item.id === entry.id);
+            const nextList = exists ? list.filter((item) => item.id !== entry.id) : [...list, entry];
+
+            writeStorageList(key, nextList);
+            window.dispatchEvent(new CustomEvent('wishlist:updated', { detail: { items: nextList } }));
+            syncFavoriteButtonState(button, !exists);
+          });
+        });
+      };
+
+      const attachProductCardCompareHandlers = () => {
+        document.querySelectorAll<HTMLButtonElement>('.compare-toggle').forEach((button) => {
+          if (button.dataset.compareHandlerAttached === 'true') return;
+          button.dataset.compareHandlerAttached = 'true';
+
+          const key = 'minimalin_compare';
+          const entry = getSavedProduct(button);
+          if (!entry) return;
+
+          const currentList = readStorageList(key);
+          const isActive = currentList.some((item) => item.id === entry.id);
+          syncCompareButtonState(button, isActive);
+
+          button.addEventListener('click', () => {
+            const list = readStorageList(key);
+            const exists = list.some((item) => item.id === entry.id);
+            if (!exists && list.length >= 4) {
+              window.alert('You can compare up to 4 products at a time.');
+              return;
+            }
+
+            const nextList = exists ? list.filter((item) => item.id !== entry.id) : [...list, entry];
+            writeStorageList(key, nextList);
+            window.dispatchEvent(new CustomEvent('compare:updated', { detail: { items: nextList } }));
+            syncCompareButtonState(button, !exists);
+          });
+        });
+      };
+
+      const initProductCards = () => {
+        attachProductCardSwatches();
+        attachProductCardCartHandlers();
+        attachProductCardWishListHandlers();
+        attachProductCardCompareHandlers();
+      };
+
+      const getTabGroupRoot = (button: HTMLButtonElement): HTMLElement | null => {
+        let current = button.parentElement;
+
+        while (current) {
+          const tabButtons = current.querySelectorAll<HTMLButtonElement>('[data-bs-toggle="tab"]');
+          const tabPanes = current.querySelectorAll<HTMLElement>('.tab-pane');
+
+          if (tabButtons.length && tabPanes.length) {
+            return current;
+          }
+
+          current = current.parentElement;
+        }
+
+        return null;
+      };
+
+      const attachShopTabHandlers = () => {
+        document.querySelectorAll<HTMLButtonElement>('[data-bs-toggle="tab"]').forEach((button) => {
+          if (button.dataset.tabHandlerAttached === 'true') return;
+          button.dataset.tabHandlerAttached = 'true';
+
+          button.addEventListener('click', (event) => {
+            event.preventDefault();
+
+            const targetSelector = button.dataset.bsTarget || button.getAttribute('data-bs-target');
+            if (!targetSelector) return;
+
+            const groupRoot = getTabGroupRoot(button);
+            if (!groupRoot) return;
+
+            const tabButtons = groupRoot.querySelectorAll<HTMLButtonElement>('[data-bs-toggle="tab"]');
+            const tabPanes = groupRoot.querySelectorAll<HTMLElement>('.tab-pane');
+            const targetPane = groupRoot.querySelector<HTMLElement>(targetSelector);
+
+            tabButtons.forEach((btn) => {
+              const isActive = btn === button;
+              btn.classList.toggle('active', isActive);
+              btn.setAttribute('aria-selected', String(isActive));
+            });
+
+            tabPanes.forEach((pane) => {
+              const shouldShow = pane === targetPane || pane.matches(targetSelector);
+              pane.classList.toggle('active', shouldShow);
+              pane.classList.toggle('show', shouldShow);
+            });
+          });
+        });
+      };
+
+      const initUI = () => {
+        initProductCards();
+        attachShopTabHandlers();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initUI);
+      } else {
+        initUI();
+      }
+    </script>
+    <!-- jQuery + Slick + Lightbox (needed for legacy sliders and image popup) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+    <script>
+      (function () {
+        const $ = window.jQuery;
+        if (typeof $ === 'undefined') return;
+
+        $(function () {
+          try {
+            if ($('.herobannerarea__slider').length) {
+              $('.herobannerarea__slider').slick({
+                slidesToShow: 1,
+                slidesToScroll: 1,
+                infinite: true,
+                arrows: true,
+                dots: true,
+                autoplay: true,
+                autoplaySpeed: 5000,
+                prevArrow: '<button type="button" class="slick-arrow slick-prev" aria-label="Previous"><i class="fa fa-angle-left"></i></button>',
+                nextArrow: '<button type="button" class="slick-arrow next_class slick-next" aria-label="Next"><i class="fa fa-angle-right"></i></button>',
+                adaptiveHeight: true,
+              });
+            }
+
+            if ($('.blog__slider__active').length) {
+              $('.blog__slider__active').slick({
+                slidesToShow: 3,
+                slidesToScroll: 1,
+                infinite: true,
+                arrows: true,
+                dots: true,
+                autoplay: false,
+                prevArrow: '<button type="button" class="slick-arrow slick-prev" aria-label="Previous"><i class="fa fa-angle-left"></i></button>',
+                nextArrow: '<button type="button" class="slick-arrow next_class slick-next" aria-label="Next"><i class="fa fa-angle-right"></i></button>',
+                responsive: [
+                  { breakpoint: 992, settings: { slidesToShow: 2 } },
+                  { breakpoint: 768, settings: { slidesToShow: 1 } },
+                ],
+              });
+            }
+
+            if ($('.feature__slider__active').length) {
+              $('.feature__slider__active').slick({
+                slidesToShow: 4,
+                slidesToScroll: 1,
+                infinite: true,
+                arrows: true,
+                dots: false,
+                autoplay: false,
+                prevArrow: '<button type="button" class="slick-arrow slick-prev" aria-label="Previous"><i class="fa fa-angle-left"></i></button>',
+                nextArrow: '<button type="button" class="slick-arrow next_class slick-next" aria-label="Next"><i class="fa fa-angle-right"></i></button>',
+                responsive: [
+                  { breakpoint: 1200, settings: { slidesToShow: 3 } },
+                  { breakpoint: 992, settings: { slidesToShow: 2 } },
+                  { breakpoint: 768, settings: { slidesToShow: 2 } },
+                ],
+              });
+            }
+
+            // Product detail gallery: thumbnail nav + main image
+            if ($('.featurearea__thumb__img').length && $('.featurearea__big__img').length) {
+              $('.featurearea__thumb__img').slick({
+                slidesToShow: 5,
+                slidesToScroll: 1,
+                asNavFor: '.featurearea__big__img',
+                dots: false,
+                centerMode: false,
+                focusOnSelect: true,
+                arrows: true,
+                prevArrow: '<span class="prev_class"> <i class="fas fa-chevron-left"></i></span>',
+                nextArrow: '<span class="next_class"><i class="fas fa-chevron-right"></i></span>',
+                responsive: [
+                  { breakpoint: 1169, settings: { slidesToShow: 4 } },
+                  { breakpoint: 993, settings: { slidesToShow: 3 } },
+                  { breakpoint: 769, settings: { slidesToShow: 4 } },
+                  { breakpoint: 351, settings: { slidesToShow: 3 } },
+                ],
+              });
+
+              $('.featurearea__big__img').slick({
+                slidesToShow: 1,
+                slidesToScroll: 1,
+                arrows: false,
+                fade: true,
+                asNavFor: '.featurearea__thumb__img',
+                responsive: [
+                  { breakpoint: 1169, settings: { slidesToShow: 1 } },
+                  { breakpoint: 993, settings: { slidesToShow: 1 } },
+                  { breakpoint: 769, settings: { slidesToShow: 1 } },
+                  { breakpoint: 321, settings: { slidesToShow: 1 } },
+                ],
+              });
+            }
+
+            if ($('.instagram__slider__active').length) {
+              $('.instagram__slider__active').slick({
+                infinite: true,
+                slidesToShow: 5,
+                slidesToScroll: 1,
+                centerMode: true,
+                centerPadding: '80px',
+                dots: false,
+                arrows: true,
+                autoplay: true,
+                autoplaySpeed: 3000,
+                prevArrow: '<button type="button" class="slick-arrow slick-prev" aria-label="Previous"><i class="fa fa-angle-left"></i></button>',
+                nextArrow: '<button type="button" class="slick-arrow next_class slick-next" aria-label="Next"><i class="fa fa-angle-right"></i></button>',
+                responsive: [
+                  { breakpoint: 1367, settings: { slidesToShow: 3 } },
+                  { breakpoint: 993, settings: { slidesToShow: 3 } },
+                  { breakpoint: 769, settings: { slidesToShow: 2 } },
+                  { breakpoint: 351, settings: { slidesToShow: 1 } },
+                ],
+              });
+            }
+
+            if ($('.popup__img').length) {
+              $('.popup__img').magnificPopup({
+                type: 'image',
+                gallery: { enabled: true },
+                closeBtnInside: true,
+                showCloseBtn: true,
+                enableEscapeKey: true,
+                mainClass: 'mfp-fade',
+              });
+            }
+
+            if ($('.video-btn').length) {
+              $('.video-btn').magnificPopup({
+                type: 'iframe',
+                mainClass: 'mfp-fade',
+                removalDelay: 160,
+                preloader: false,
+                fixedContentPos: false,
+                disableOn: 700,
+              });
+            }
+
+            if ($('.testimonial__slider__active').length) {
+              $('.testimonial__slider__active').slick({
+                slidesToShow: 1,
+                slidesToScroll: 1,
+                infinite: true,
+                arrows: true,
+                dots: true,
+                autoplay: true,
+                autoplaySpeed: 3000,
+                speed: 600,
+                pauseOnHover: true,
+                prevArrow: '<button type="button" class="slick-arrow slick-prev" aria-label="Previous"><i class="fa fa-angle-left"></i></button>',
+                nextArrow: '<button type="button" class="slick-arrow next_class slick-next" aria-label="Next"><i class="fa fa-angle-right"></i></button>',
+                responsive: [
+                  { breakpoint: 992, settings: { slidesToShow: 1 } },
+                  { breakpoint: 768, settings: { slidesToShow: 1 } },
+                ],
+              });
+            }
+
+            if ($('.brand__slider__active').length) {
+              $('.brand__slider__active').slick({
+                slidesToShow: 6,
+                slidesToScroll: 1,
+                infinite: true,
+                arrows: false,
+                dots: false,
+                autoplay: true,
+                autoplaySpeed: 2500,
+                responsive: [
+                  { breakpoint: 1200, settings: { slidesToShow: 4 } },
+                  { breakpoint: 768, settings: { slidesToShow: 3 } },
+                  { breakpoint: 480, settings: { slidesToShow: 2 } },
+                ],
+              });
+            }
+          } catch (e) {
+            // swallow errors to avoid breaking site JS
+            // console.error('Slider init error', e);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

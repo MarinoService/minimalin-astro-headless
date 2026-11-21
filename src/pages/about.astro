@@ -1,0 +1,111 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import { testimonials } from '@/data/testimonials';
+import { getImageUrl } from '@/lib/assets';
+
+const currentPath = Astro.url.pathname;
+
+const brandLogos = Array.from({ length: 7 }, (_, i) => `brand/brand-logo-${i + 1}.png`);
+---
+
+<BaseLayout
+  title="About Us"
+  description="Learn about Minimalin E-Commerce — our mission, values, and commitment to quality retail."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="About Us"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'About Us' },
+    ]}
+  />
+
+  <!-- about__section__start -->
+  <div class="about page-top-gap sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+          <div class="about__text">
+            <h2>Minimal<span class="primary__color">in</span> E-Commerce</h2>
+            <p>
+              Minimalin E-Commerce is a dynamic and innovative online retail platform that offers a wide range of products to customers worldwide. Established in 1991, our company has rapidly grown to become a prominent player in the eCommerce industry. Our mission is to provide customers with a seamless and convenient shopping experience while offering a diverse selection of high-quality products.
+            </p>
+            <p>
+              Minimalin E-Commerce is dedicated to setting new standards in the eCommerce landscape, providing convenience, choice, and quality to our valued customers.
+            </p>
+          </div>
+        </div>
+        <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+          <div class="about__img">
+            <img src={getImageUrl('about/about__1.jpg')} alt="About Minimalin" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- about__section__end -->
+
+  <!-- video__banner__section -->
+  <div class="video sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="video__img">
+            <img src={getImageUrl('about/video-banner__1.jpg')} alt="Minimalin video banner" />
+            <div class="video__icon">
+              <a class="video-btn" href="https://www.youtube.com/watch?v=JQpk-DoMn3I" aria-label="Play video">
+                <i class="fa fa-play"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- video__banner__section -->
+
+  <!-- testimonial__section__start -->
+  <div class="testimonial sp_bottom_80" data-reveal>
+    <div class="container testimonial__color testimonial__color__5">
+      <div class="row testimonial__slider__active slider__default__arrow slider__default__dot slider__default__dot--2">
+        {
+          testimonials.map((item) => (
+            <div class="col-xl-12">
+              <div class="testimonial__inner testimonial__padding text-center">
+                <div class="testimonial__img">
+                  <i class="fa fa-quote-right"></i>
+                </div>
+                <div class="testimonial__info">
+                  <p>{item.quote}</p>
+                  <h4>{item.author}</h4>
+                  {item.role && <span>{item.role}</span>}
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <!-- testimonial__section__end -->
+
+  <!-- brand__section__start -->
+  <div class="brand sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="brand__wraper brand__slider__active">
+        {
+          brandLogos.map((logo, index) => (
+            <div class="brand__single">
+              <div class="brand__img">
+                <img src={getImageUrl(logo)} alt={`Brand logo ${index + 1}`} />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <!-- brand__section__end -->
+</BaseLayout>

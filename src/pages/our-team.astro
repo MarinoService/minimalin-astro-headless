@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import { teamMembers } from '@/data/team';
+import { getImageUrl } from '@/lib/assets';
+
+const currentPath = Astro.url.pathname;
+
+function getTeamImage(image: string): string {
+  const url = getImageUrl(image);
+  return url || getImageUrl('about/about__1.jpg');
+}
+---
+
+<BaseLayout
+  title="Our Team"
+  description="Meet the talented team behind Minimalin E-Commerce."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Our Team"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Our Team' },
+    ]}
+  />
+
+  <div class="team sp_top_80 sp_bottom_80 page-top-gap" data-reveal>
+    <div class="container">
+      <div class="row">
+        {
+          teamMembers.map((member) => (
+            <div class="col-xl-3 col-lg-4 col-md-6 col-12 sp_bottom_30">
+              <div class="team__single text-center">
+                <div class="team__img about__img">
+                  <img src={getTeamImage(member.image)} alt={member.name} />
+                </div>
+                <div class="team__info sp_top_20">
+                  <h4>{member.name}</h4>
+                  <p class="primary__color">{member.role}</p>
+                  {member.bio && <p>{member.bio}</p>}
+                  {
+                    member.social && member.social.length > 0 && (
+                      <ul class="team__social d-flex justify-content-center gap-3 list-unstyled sp_top_10">
+                        {
+                          member.social.map((link) => (
+                            <li>
+                              <a href={link.url} aria-label={link.platform}>
+                                <i class={`fab fa-${link.platform}`}></i>
+                              </a>
+                            </li>
+                          ))
+                        }
+                      </ul>
+                    )
+                  }
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .team__img img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+interface Breadcrumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  breadcrumbs: Breadcrumb[];
+}
+
+const { title, breadcrumbs } = Astro.props;
+---
+
+<!-- breadcrumb__start -->
+<div class="breadcrumb">
+  <div class="container">
+    <div class="row">
+      <div class="col-xl-12">
+        <div class="breadcrumb__title">
+          <h1>{title}</h1>
+          <ul>
+            {
+              breadcrumbs.map((crumb, index) => {
+                const isLast = index === breadcrumbs.length - 1;
+                if (isLast || !crumb.href) {
+                  return (
+                    <li class:list={[{ color__blue: isLast }]}>
+                      {crumb.label}
+                    </li>
+                  );
+                }
+                return (
+                  <li>
+                    <a href={crumb.href}>{crumb.label}</a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- breadcrumb__end -->

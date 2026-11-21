@@ -1,0 +1,384 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { blogPosts } from '@/data/blog';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { testimonials } from '@/data/testimonials';
+import { getImageUrl } from '@/lib/assets';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+const newProducts = products.filter((product) => product.badge === 'new').slice(0, 8);
+const saleProducts = products
+  .filter((product) => product.badge === 'sale' || product.salePercent)
+  .slice(0, 8);
+const recommendedProducts = products.slice(0, 9);
+const latestPosts = blogPosts.slice(0, 3);
+
+const heroSlides = [
+  { image: 'herobanner/main_herobanner__4.png', alt: 'New season fashion collection' },
+  { image: 'herobanner/main_herobanner__5.png', alt: 'Limited-time fashion collection offer' },
+];
+
+const collections = [
+  { image: 'collection/collection__1.png', title: 'Smartwatch', count: '5 items' },
+  { image: 'collection/collection__2.png', title: 'Footwear', count: '5 items' },
+  { image: 'collection/collection__3.png', title: 'Cap', count: '5 items' },
+];
+
+const categories = [
+  { image: 'baby/baby__1.png', title: 'Baby' },
+  { image: 'baby/baby__2.png', title: 'Kids' },
+  { image: 'baby/baby__3.png', title: 'Winter' },
+  { image: 'baby/baby__4.png', title: 'Summer' },
+  { image: 'baby/baby__5.png', title: 'Featured' },
+  { image: 'baby/baby__6.png', title: 'Baby' },
+];
+
+const brandImages = Array.from({ length: 8 }, (_, index) => `brand/brand-logo-${index + 1}.png`);
+const instagramImages = [
+  'instagram/gallery-1.jpg',
+  'instagram/gallery-2.jpg',
+  'instagram/gallery-3.jpg',
+  'instagram/gallery-4.jpg',
+  'instagram/gallery-6.jpg',
+  'instagram/gallery-7.jpg',
+];
+
+const serviceFeatures = [
+  { icon: 'feature/feature__1.svg', title: 'Free Shipping', text: 'On orders over $99.' },
+  { icon: 'feature/feature__2.svg', title: 'Money Back', text: 'Money back in 15 days.' },
+  { icon: 'feature/feature__3.svg', title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { icon: 'feature/feature__4.svg', title: 'Online Support', text: 'Ensure the product quality.' },
+];
+
+const marqueeMessages = [
+  'Returns accepted for 30 days',
+  'Free return shipping',
+  'No restocking fee',
+  'No final sale items',
+  '100% Payment Secure',
+  'Online Support',
+];
+---
+
+<BaseLayout
+  title="Home 2 | Minimalin"
+  description="Explore the latest arrivals, everyday essentials, and seasonal styles at Minimalin."
+  currentPath={currentPath}
+  headerVariant="layout2"
+>
+  <main class="home-2-page">
+    <section class="herobanner herobanner__3" aria-label="Featured offers">
+      <div class="herobannerarea__slider slider__default__arrow herobanner__arrow slider__default__dot herobanner__dot">
+        {heroSlides.map((slide) => (
+          <div class="herobannerarea__slider__single position-relative">
+            <div class="herobannerarea__slider__image">
+              <img class="img-fluid" src={getImageUrl(slide.image)} alt={slide.alt} />
+            </div>
+            <div class="herobanner__inner__3">
+              <div class="herobanner__text__wraper herobanner__text__wraper--3 ltn__slide-animation">
+                <h1 class="herobanner__title animated"><strong>Limited Offer <br />Up to 50%</strong></h1>
+                <div class="herobanner__text animated">
+                  <p>Enchanting Styles for Dreamy Souls.</p>
+                </div>
+                <div class="herobanner__button animated">
+                  <a href="/products" class="default__button btn__yellow">Shop Now</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="feature__2 feature__3 sp_top_80" aria-label="Shopping benefits" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="feature__border">
+              {serviceFeatures.map((feature) => (
+                <div class="feature__2__single feature__3__single">
+                  <div class="feature__2__icon">
+                    <img src={getImageUrl(feature.icon)} alt="" loading="lazy" />
+                  </div>
+                  <div class="feature__2__text">
+                    <h4>{feature.title}</h4>
+                    <p>{feature.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="collection__2 sp_top_80 sp_bottom_50" aria-label="Featured collections" data-reveal>
+      <div class="container">
+        <div class="row">
+          {collections.map((collection) => (
+            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6">
+              <a class="collection__single__2" href="/products">
+                <div class="collection__img__2">
+                  <img src={getImageUrl(collection.image)} alt={collection.title} loading="lazy" />
+                </div>
+                <div class="collection__text__2">
+                  <h5>{collection.title}</h5>
+                  <h6>({collection.count})</h6>
+                </div>
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="best__selling sp_bottom_80" aria-label="New and sale products" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12 text-center">
+            <div class="prodict__selling__tab">
+              <ul class="nav" role="tablist" aria-label="Product collections">
+                <li class="nav-item" role="presentation">
+                  <button
+                    class="product__tap__link active"
+                    type="button"
+                    role="tab"
+                    id="home2-new-tab"
+                    aria-controls="home2-new-products"
+                    aria-selected="true"
+                    data-home2-tab="new"
+                  >
+                    New
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button
+                    class="product__tap__link__2"
+                    type="button"
+                    role="tab"
+                    id="home2-sale-tab"
+                    aria-controls="home2-sale-products"
+                    aria-selected="false"
+                    data-home2-tab="sale"
+                  >
+                    Sale
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content home2-product-tabs">
+          <div
+            class="tab-pane fade active show"
+            id="home2-new-products"
+            role="tabpanel"
+            aria-labelledby="home2-new-tab"
+            data-home2-panel="new"
+          >
+            <div class="row grid__responsive">
+              {newProducts.map((product) => (
+                <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-6">
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div
+            class="tab-pane fade"
+            id="home2-sale-products"
+            role="tabpanel"
+            aria-labelledby="home2-sale-tab"
+            data-home2-panel="sale"
+            hidden
+          >
+            <div class="row grid__responsive">
+              {saleProducts.map((product) => (
+                <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-6">
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="small__grid sp_bottom_80" aria-labelledby="home2-recommendations" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="section__title text-center">
+              <h2 id="home2-recommendations">Recommended For You</h2>
+            </div>
+          </div>
+        </div>
+        <div class="row grid__responsive">
+          {recommendedProducts.map((product) => (
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12">
+              <a class="small__grid__wraper" href={`/products/${product.slug}`}>
+                <div class="small__grid__img">
+                  <img src={getImageUrl(product.image)} alt={product.name} loading="lazy" />
+                </div>
+                <div class="small__grid__content">
+                  <h2 class="small__grid__title">{product.name}</h2>
+                  <div class="small__grid__price">
+                    {product.compareAtPrice && <del>${product.compareAtPrice.toFixed(2)}</del>}
+                    <span>${product.price.toFixed(2)}</span>
+                  </div>
+                </div>
+              </a>
+            </div>
+          ))}
+        </div>
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="feture__section__button text-center">
+              <a class="default__button btn__yellow" href="/products">View All</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="category sp_bottom_50" aria-label="Shop by category" data-reveal>
+      <div class="container">
+        <div class="row category__slider__active__2 slider__default__arrow row__custom__class">
+          {categories.map((category) => (
+            <div class="col-xl-3 column__custom__class">
+              <a class="category__single category__single__2" href="/products">
+                <div class="category__img__2">
+                  <img src={getImageUrl(category.image)} alt={category.title} loading="lazy" />
+                </div>
+                <div class="category__text category__text__2">
+                  <h5>{category.title}</h5>
+                </div>
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="brand sp_bottom_80" aria-label="Featured brands" data-reveal>
+      <div class="container">
+        <div class="brand__wraper brand__slider__active">
+          {brandImages.map((image) => (
+            <div class="brand__single">
+              <div class="brand__img">
+                <img src={getImageUrl(image)} alt="Featured brand" loading="lazy" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonial testimonial__2 sp_bottom_70 sp_top_80" aria-label="Customer testimonials" data-reveal>
+      <div class="container">
+        <div class="row testimonial__slider__active slider__default__arrow slider__default__dot">
+          {testimonials.map((testimonial) => (
+            <div class="col-xl-12">
+              <figure class="testimonial__inner text-center">
+                <div class="testimonial__img">
+                  <i class="fa fa-quote-right" aria-hidden="true"></i>
+                </div>
+                <figcaption class="testimonial__info">
+                  <p>{testimonial.quote}</p>
+                  <h4>{testimonial.author}</h4>
+                </figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="blog sp_bottom_80 sp_top_80" aria-labelledby="home2-latest-blog" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="section__title text-center">
+              <h2 id="home2-latest-blog">Latest Blog</h2>
+            </div>
+          </div>
+        </div>
+        <div class="row row__custom__class blog__slider__active slider__default__arrow slider__default__dot">
+          {latestPosts.map((post) => <BlogCard post={post} variant="slider" />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="instagram" aria-labelledby="home2-instagram" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="section__title text-center">
+            <h2 id="home2-instagram">Follow on Instagram</h2>
+            <p>
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+                @marino-themes
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="instagram__img__wraper">
+        <div class="row row__custom__class instagram__slider__active slider__default__arrow slider__default__arrow--2">
+          {instagramImages.map((image) => (
+            <div class="col-sm-12 column__custom__class">
+              <div class="instagram__img">
+                <a class="popup__img" href={getImageUrl(image)}>
+                  <img src={getImageUrl(image)} alt="Minimalin on Instagram" loading="lazy" />
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="animate__content animate__content__2" aria-label="Our shopping promises" data-reveal>
+      <div class="container-fluid full__width__padding">
+        <div class="animate__content__wrap">
+          {[...marqueeMessages, ...marqueeMessages].map((message, index) => (
+            <div class={`animate__content__single${index % 2 === 1 ? ' animate__content__single--2' : ''}`}>
+              <span>{message}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const home2Tabs = document.querySelectorAll<HTMLButtonElement>('[data-home2-tab]');
+  const home2Panels = document.querySelectorAll<HTMLElement>('[data-home2-panel]');
+
+  home2Tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const selectedTab = tab.dataset.home2Tab;
+      if (!selectedTab) return;
+
+      home2Tabs.forEach((candidate) => {
+        const isSelected = candidate === tab;
+        candidate.classList.toggle('active', isSelected);
+        candidate.setAttribute('aria-selected', String(isSelected));
+      });
+
+      home2Panels.forEach((panel) => {
+        const isSelected = panel.dataset.home2Panel === selectedTab;
+        panel.hidden = !isSelected;
+        panel.classList.toggle('active', isSelected);
+        panel.classList.toggle('show', isSelected);
+      });
+    });
+  });
+</script>

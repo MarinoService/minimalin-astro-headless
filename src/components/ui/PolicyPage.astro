@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+
+interface PolicySection {
+  title: string;
+  paragraphs: string[];
+  items?: string[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  introduction: string;
+  sections: PolicySection[];
+}
+
+const { title, description, introduction, sections } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout title={title} description={description} currentPath={currentPath}>
+  <PageHero
+    title={title}
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: title },
+    ]}
+  />
+
+  <main class="policy-page sp_top_80 sp_bottom_100" data-reveal>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+          <p class="policy-page__intro">{introduction}</p>
+          {
+            sections.map((section) => (
+              <section class="policy-page__section">
+                <h2>{section.title}</h2>
+                {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                {section.items && (
+                  <ul>
+                    {section.items.map((item) => <li>{item}</li>)}
+                  </ul>
+                )}
+              </section>
+            ))
+          }
+          <p class="policy-page__notice">
+            This page provides general store information, not legal advice. Your statutory consumer rights are not
+            affected. For help with a specific order, please <a href="/contact">contact us</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .policy-page {
+    color: var(--bodyColor, #666);
+    line-height: 1.8;
+  }
+
+  .policy-page__intro {
+    margin-bottom: 2.5rem;
+    color: var(--secondaryColor, #1a1a1a);
+    font-size: 1.125rem;
+  }
+
+  .policy-page__section {
+    margin-bottom: 2rem;
+  }
+
+  .policy-page__section h2 {
+    margin-bottom: 0.75rem;
+    color: var(--secondaryColor, #1a1a1a);
+    font-size: 1.35rem;
+  }
+
+  .policy-page__section p:last-child {
+    margin-bottom: 0;
+  }
+
+  .policy-page__section ul {
+    padding-left: 1.25rem;
+  }
+
+  .policy-page__notice {
+    margin-top: 2.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--primaryColor, #ff5c00);
+    background: var(--borderColor, #f7f7f7);
+  }
+
+  .policy-page__notice a {
+    color: var(--secondaryColor, #1a1a1a);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+</style>

@@ -1,0 +1,221 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { blogPosts } from '@/data/blog';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { testimonials } from '@/data/testimonials';
+import { getImageUrl } from '@/lib/assets';
+import type { Product } from '@/types';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+const heroSlides = [
+  {
+    image: 'herobanner/main_herobanner__15.png',
+    eyebrow: 'AirPods Collection',
+    title: 'Bluetooth Earphone',
+  },
+  {
+    image: 'herobanner/main_herobanner__16.png',
+    eyebrow: 'New Collection',
+    title: 'Bluetooth Speaker',
+  },
+  {
+    image: 'herobanner/main_herobanner__17.png',
+    eyebrow: 'Best Selling',
+    title: 'Table with pen',
+  },
+];
+const categories = [
+  { name: 'Headphone', image: 'collection/collection__4.png' },
+  { name: 'Earphone', image: 'collection/collection__2.png' },
+  { name: 'Smartphone', image: 'collection/collection__5.png' },
+  { name: 'Smartwatch', image: 'collection/collection__1.png' },
+];
+const productNames = [
+  'Wireless Bluetooth Headphones',
+  'Premium Bluetooth Earphones',
+  'Smart Watch with Fitness Tracker',
+  'Portable Bluetooth Speaker',
+  'Wireless Noise-Cancelling Headphones',
+  'Smartphone with HD Display',
+  'Digital Smart Watch',
+  'Wireless Charging Earbuds',
+];
+const createProducts = (imagePairs: [number, number][]): Product[] =>
+  imagePairs.map(([primary, secondary], index) => {
+    const product = products[(index + 2) % products.length];
+    return {
+      ...product,
+      name: productNames[index % productNames.length],
+      image: `grid/grid__${primary}.png`,
+      secondaryImage: `grid/grid__${secondary}.png`,
+    };
+  });
+const featuredProducts = createProducts([
+  [44, 45],
+  [46, 47],
+  [48, 49],
+  [50, 51],
+]);
+const newProducts = createProducts([
+  [53, 54],
+  [49, 50],
+  [51, 52],
+  [46, 47],
+]);
+const promoBanners = ['banner/banner__17.png', 'banner/banner__18.png', 'banner/banner__19.png'];
+const brandImages = Array.from({ length: 7 }, (_, index) => `brand/brand-logo-${index + 1}.png`);
+const latestPosts = blogPosts.slice(0, 6);
+---
+
+<BaseLayout
+  title="Home 7 | Minimalin"
+  description="Explore smart electronics, headphones, wireless speakers and everyday tech accessories at Minimalin."
+  currentPath={currentPath}
+  headerVariant="layout7"
+>
+  <main class="home-7-page">
+    <section class="herobanner herobanner__3" aria-label="Featured electronics">
+      <div class="herobannerarea__slider slider__default__arrow herobanner__arrow slider__default__dot herobanner__dot">
+        {heroSlides.map((slide, index) => (
+          <div class="herobannerarea__slider__single position-relative">
+            <div class="herobannerarea__slider__image">
+              <img class="img-fluid" src={getImageUrl(slide.image)} alt={slide.title} />
+            </div>
+            <div class="herobanner__inner__3 herobanner__inner__1320">
+              <div class:list={['herobanner__text__wraper ltn__slide-animation', { 'herobanner__text__wraper--3': index === 1 }]}>
+                <h4 class="herobanner__small__title herobanner__small__title__7">{slide.eyebrow}</h4>
+                <h1 class="herobanner__title animated"><strong>{slide.title}</strong></h1>
+                <div class="herobanner__text animated">
+                  <p>Bluetooth earphones are wireless headphones that use Bluetooth technology to connect to devices.</p>
+                </div>
+                <div class="herobanner__button animated"><a href="/products" class="default__button">Shop Now</a></div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="collection__2 sp_top_80 sp_bottom_60" aria-label="Shop electronics categories">
+      <div class="container">
+        <div class="row grid__responsive">
+          {categories.map((category) => (
+            <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-6">
+              <a class="collection__single__2 home7-category" href="/products">
+                <div class="collection__img__2">
+                  <img src={getImageUrl(category.image)} alt={category.name} loading="lazy" />
+                </div>
+                <div class="collection__text__2"><h5>{category.name}</h5></div>
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="feture__section sp_bottom_80" aria-labelledby="home-7-featured">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center">
+          <h2 id="home-7-featured"><strong>Featured Collection<span class="dot__color">.</span></strong></h2>
+        </div></div></div>
+        <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+          {featuredProducts.map((product) => (
+            <div class="col-xl-3 column__custom__class"><ProductCard product={product} /></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="banner__7 sp_bottom_80" aria-label="Electronics offers">
+      <div class="container"><div class="row grid__responsive">
+        {promoBanners.map((image, index) => (
+          <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-12">
+            <a class="banner__7__img home7-promo-banner" href="/products">
+              <img src={getImageUrl(image)} alt={`Electronics offer ${index + 1}`} loading="lazy" />
+            </a>
+          </div>
+        ))}
+      </div></div>
+    </section>
+
+    <section class="about about__7 sp_top_80 sp_bottom_80" aria-labelledby="home-7-about">
+      <div class="container"><div class="row align-items-center">
+        <div class="col-xl-6 col-lg-6 col-md-12">
+          <div class="about__text">
+            <h4>Exclusive Collection</h4>
+            <h2 id="home-7-about">3D Video Game Controller<span>.</span></h2>
+            <p>Discover immersive gaming with controllers designed to bring every movement and moment to life.</p>
+            <p>Explore intuitive controls, responsive design, and the technology to navigate your favorite virtual worlds.</p>
+            <div class="about__button"><a class="default__button" href="/products">Shop Now</a></div>
+          </div>
+        </div>
+        <div class="col-xl-6 col-lg-6 col-md-12">
+          <div class="about__img"><img src={getImageUrl('about/about__12.jpg')} alt="Modern 3D gaming controller" loading="lazy" /></div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="feture__section sp_bottom_80 sp_top_80" aria-labelledby="home-7-new">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center">
+          <h2 id="home-7-new"><strong>New Collection<span class="dot__color">.</span></strong></h2>
+        </div></div></div>
+        <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+          {newProducts.map((product) => (
+            <div class="col-xl-3 column__custom__class"><ProductCard product={product} /></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="video sp_bottom_80" aria-label="Discover our video">
+      <div class="container"><div class="row"><div class="col-xl-12">
+        <div class="video__img">
+          <img src={getImageUrl('about/video__2.jpg')} alt="Discover the latest electronics" loading="lazy" />
+          <div class="video__icon"><a class="video-btn" href="https://www.youtube.com/watch?v=JQpk-DoMn3I" aria-label="Play electronics collection video"><i class="fa fa-play" aria-hidden="true"></i></a></div>
+        </div>
+      </div></div></div>
+    </section>
+
+    <section class="brand sp_bottom_80" aria-label="Featured brands">
+      <div class="container"><div class="brand__wraper brand__slider__active">
+        {brandImages.map((image) => (
+          <div class="brand__single"><div class="brand__img"><img src={getImageUrl(image)} alt="Featured brand" loading="lazy" /></div></div>
+        ))}
+      </div></div>
+    </section>
+
+    <section class="testimonial sp_bottom_80" aria-label="Customer testimonials">
+      <div class="container testimonial__color testimonial__color__5">
+        <div class="row testimonial__slider__active slider__default__arrow slider__default__dot slider__default__dot--2">
+          {testimonials.slice(0, 3).map((testimonial) => (
+            <div class="col-xl-12">
+              <figure class="testimonial__inner testimonial__padding text-center">
+                <div class="testimonial__img"><i class="fa fa-quote-right" aria-hidden="true"></i></div>
+                <figcaption class="testimonial__info"><p>{testimonial.quote}</p><h4>{testimonial.author}</h4></figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="blog sp_bottom_80 home7-blog" aria-labelledby="home-7-blog">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center">
+          <h2 id="home-7-blog"><strong>Latest Blog<span class="dot__color">.</span></strong></h2>
+        </div></div></div>
+        <div class="row grid__responsive row__custom__class blog__slider__active slider__default__arrow">
+          {latestPosts.map((post) => <BlogCard post={post} variant="slider" />)}
+        </div>
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>

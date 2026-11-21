@@ -1,0 +1,2 @@
+;line-height:1}@media(max-width:767px){.grid__wraper__countdown span{font-size:12px}}.grid__wraper__countdown .count{text-align:center;flex-wrap:wrap;justify-content:center;display:flex}.grid__wraper.grid__list__wraper{display:flex}@media(min-width:768px)and (max-width:991px){.grid__wraper.grid__list__wraper{flex-wrap:wrap}}@media(max-width:767px){.grid__wraper.grid__list__wraper{flex-wrap:wrap}}.grid__wraper__img_
+

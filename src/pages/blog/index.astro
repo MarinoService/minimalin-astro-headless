@@ -1,0 +1,129 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import { blogPosts, blogCategories } from '@/data/blog';
+import { getImageUrl } from '@/lib/assets';
+
+const currentPath = Astro.url.pathname;
+const recentPosts = blogPosts.slice(0, 2);
+
+const allTags = [...new Set(blogPosts.flatMap((post) => post.tags ?? []))];
+
+function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  });
+}
+---
+
+<BaseLayout
+  title="Blog"
+  description="Fashion, beauty, and lifestyle insights from the Minimalin blog."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Blog"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Blog' },
+    ]}
+  />
+
+  <div class="blog sp_bottom_80 sp_top_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-3 col-lg-3 col-md-12 col-12">
+          <div class="blog__sidebar">
+            <h4 class="blog__sidebar__title">Search</h4>
+            <div class="blog__search">
+              <input type="text" placeholder="Search our store" />
+              <button type="button" aria-label="Search"><i class="fas fa-search"></i></button>
+            </div>
+          </div>
+
+          <div class="blog__sidebar">
+            <h4 class="blog__sidebar__title">Categories</h4>
+            <ul class="blog__category__list">
+              {
+                blogCategories.map((category) => (
+                  <li>
+                    <a href={`/blog/category/${category}`}>{category.charAt(0).toUpperCase() + category.slice(1)}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="blog__sidebar">
+            <h4 class="blog__sidebar__title">Recent Post</h4>
+            <ul>
+              {
+                recentPosts.map((post) => (
+                  <li class="blog__sidebar__list">
+                    <div class="blog__popular">
+                      <div class="blog__popular__img">
+                        <a href={`/blog/${post.slug}`}>
+                          <img src={getImageUrl(post.image)} alt={post.title} />
+                        </a>
+                      </div>
+                      <div class="blog__small__text">
+                        <h6><a href={`/blog/${post.slug}`}>{post.title}</a></h6>
+                        <div class="blog__small__meta">
+                          <ul>
+                            <li class="blog__small__date">
+                              <i class="far fa-calendar-alt"></i>{formatDate(post.date)}
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="blog__sidebar">
+            <h4 class="blog__sidebar__title">Tags</h4>
+            <div class="blog__tags">
+              <ul>
+                {
+                  allTags.map((tag) => (
+                    <li><a href={`/blog/category/${tag}`}>{tag}</a></li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div class="blog__sidebar">
+            <h4 class="blog__sidebar__title">Never Miss News</h4>
+            <div class="blog__social__icon">
+              <ul>
+                <li><a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/shopify" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                <li><a target="_blank" rel="noopener noreferrer" href="https://twitter.com/shopify" title="Twitter"><i class="fab fa-twitter"></i></a></li>
+                <li><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/user/shopify" title="Youtube"><i class="fab fa-youtube"></i></a></li>
+                <li><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/shopify/" title="Instagram"><i class="fab fa-instagram"></i></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-9 col-lg-9 col-md-12 col-12">
+          <div class="row">
+            {
+              blogPosts.map((post) => (
+                <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+                  <BlogCard post={post} />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

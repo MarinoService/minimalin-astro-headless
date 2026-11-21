@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import { blogCategories, getBlogByCategory } from '@/data/blog';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return blogCategories.map((category) => ({
+    params: { category },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: string;
+}
+
+const { category } = Astro.props;
+const currentPath = Astro.url.pathname;
+const posts = getBlogByCategory(category);
+const categoryLabel = category.charAt(0).toUpperCase() + category.slice(1);
+---
+
+<BaseLayout
+  title={`${categoryLabel} Blog`}
+  description={`Browse ${categoryLabel.toLowerCase()} articles on the Minimalin blog.`}
+  currentPath={currentPath}
+>
+  <PageHero
+    title={`${categoryLabel} Blog`}
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Blog', href: '/blog' },
+      { label: categoryLabel },
+    ]}
+  />
+
+  <div class="blog sp_bottom_80 sp_top_80 page-top-gap" data-reveal>
+    <div class="container">
+      {
+        posts.length > 0 ? (
+          <div class="row">
+            {
+              posts.map((post) => (
+                <div class="col-xl-4 col-lg-4 col-md-6 col-12">
+                  <BlogCard post={post} />
+                </div>
+              ))
+            }
+          </div>
+        ) : (
+          <div class="text-center">
+            <p>No posts found in this category.</p>
+            <a href="/blog" class="default__button sp_top_20">Back to Blog</a>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

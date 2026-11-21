@@ -1,0 +1,200 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { getImageUrl } from '@/lib/assets';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+
+const categoryBanners = [
+  [
+    { image: 'banner/banner__4.jpg', title: 'Men' },
+    { image: 'banner/banner__7.jpg', title: 'Baby', alignRight: true },
+  ],
+  [
+    { image: 'banner/banner__8.jpg', title: 'Kids' },
+    { image: 'banner/banner__5.jpg', title: 'Women' },
+  ],
+];
+
+const featuredProducts = products.slice(0, 12);
+const promotionalBanners = [
+  { image: 'banner/banner__8.jpg', title: 'Top Rated' },
+  { image: 'banner/banner__9.jpg', title: 'Best Selling' },
+];
+
+const instagramImages = [
+  'instagram/gallery-1.jpg',
+  'instagram/gallery-2.jpg',
+  'instagram/gallery-3.jpg',
+  'instagram/gallery-4.jpg',
+  'instagram/gallery-6.jpg',
+  'instagram/gallery-7.jpg',
+];
+
+const serviceFeatures = [
+  { icon: 'feature/feature__1.svg', title: 'Free Shipping', text: 'On orders over $99.' },
+  { icon: 'feature/feature__2.svg', title: 'Money Back', text: 'Money back in 15 days..' },
+  { icon: 'feature/feature__3.svg', title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { icon: 'feature/feature__4.svg', title: 'Online Support', text: 'Ensure the product quality.' },
+];
+---
+
+<BaseLayout
+  title="Home 3 | Minimalin"
+  description="Discover the latest fashion collections, new arrivals, and best-selling styles at Minimalin."
+  currentPath={currentPath}
+  headerVariant="layout3"
+>
+  <main class="home-3-page">
+    <section class="ltn__banner-area full-width-banner" aria-label="Featured offer">
+      <div class="justify-content-center">
+        <div class="ltn__banner-item-full-width">
+          <div class="slide-item-info full-width-banner-info">
+            <div class="slide-item-info-inner text-center">
+              <h1 class="slide-title">Best Offer - Up to 50%</h1>
+              <a href="/products" class="default__button">Shop Now</a>
+            </div>
+          </div>
+          <div class="ltn__banner-video">
+            <video autoplay muted loop playsinline preload="metadata" poster={getImageUrl('banner/banner__4.jpg')}>
+              <source
+                src="https://cdn.shopify.com/videos/c/o/v/9dedd930caa34456a055c1c0c33d3b6a.mp4"
+                type="video/mp4"
+              />
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner__3 sp_top_80 sp_bottom_50" aria-label="Shop by collection" data-reveal>
+      <div class="container">
+        <div class="row grid__responsive">
+          {categoryBanners.map((column) => (
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
+              <div class="row grid__responsive">
+                {column.map((banner) => (
+                  <div class="col-xl-12">
+                    <div class="banner__3__inner">
+                      <div class="banner__3__img">
+                        <a href="/products">
+                          <img src={getImageUrl(banner.image)} alt={`${banner.title} collection`} loading="lazy" />
+                        </a>
+                        <div class:list={['banner__3__text', { 'banner__3__right': banner.alignRight }]}>
+                          <h2><a href="/products">{banner.title}</a></h2>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="feture__section sp_bottom_80" aria-labelledby="home-3-new-arrivals" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="section__title text-center">
+              <h2 id="home-3-new-arrivals">New Arrivals</h2>
+              <p>Find your product from this collection</p>
+            </div>
+          </div>
+        </div>
+        <div class="row grid__responsive row__custom__class feature__slider__active feature__slider__active__3 slider__default__arrow">
+          {featuredProducts.map((product) => (
+            <div class="col-xl-3 column__custom__class">
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="feture__section__button text-center">
+              <a class="default__button" href="/products">View All</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner banner__4 sp_bottom_60" aria-label="Featured product collections" data-reveal>
+      <div class="container">
+        <div class="row">
+          {promotionalBanners.map((banner, index) => (
+            <div class="col-xl-6 col-lg-6 col-md-6">
+              <div class="banner__img">
+                <img
+                  class:list={{ border: index === 0 }}
+                  src={getImageUrl(banner.image)}
+                  alt={`${banner.title} collection`}
+                  loading="lazy"
+                />
+                <div class:list={['banner__info', { banner__info__4: index === 1 }]}>
+                  <h2><a href="/products">{banner.title}</a></h2>
+                  <div class="banner__button">
+                    <a class="default__button btn__black" href="/products">Shop Now</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="instagram sp_bottom_50" aria-labelledby="home-3-instagram" data-reveal>
+      <div class="container">
+        <div class="row">
+          <div class="section__title text-center">
+            <h2 id="home-3-instagram">Follow on Instagram</h2>
+            <p>
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">@marino-themes</a>
+            </p>
+          </div>
+        </div>
+        <div class="instagram__img__wraper">
+          <div class="row row__custom__class instagram__slider__active slider__default__arrow slider__default__arrow--2">
+            {instagramImages.map((image) => (
+              <div class="col-sm-12 column__custom__class">
+                <div class="instagram__img">
+                  <a class="popup__img" href={getImageUrl(image)}>
+                    <img src={getImageUrl(image)} alt="Minimalin on Instagram" loading="lazy" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature__2 sp_bottom_80" aria-label="Shopping benefits" data-reveal>
+      <div class="container">
+        <div class="row">
+          {serviceFeatures.map((feature) => (
+            <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
+              <div class="feature__2__single">
+                <div class="feature__2__icon">
+                  <img src={getImageUrl(feature.icon)} alt="" loading="lazy" />
+                </div>
+                <div class="feature__2__text">
+                  <h4>{feature.title}</h4>
+                  <p>{feature.text}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

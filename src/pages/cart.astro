@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+export const prerender = false;
+---
+
+<BaseLayout title="Cart" description="Review your shopping cart." currentPath="/cart">
+  <PageHero title="Cart" breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Cart' }]} />
+  <div class="cart-area sp_top_80 sp_bottom_80">
+    <div class="container">
+      <div id="cart-ready">Loading cart...</div>
+      <div id="cart-empty" hidden>Your cart is empty.</div>
+      <div id="cart-content" hidden>
+        <div id="cart-lines"></div>
+        <div class="cart__total"><strong>Subtotal: <span id="cart-subtotal">$0.00</span></strong></div>
+        <p id="cart-notice" role="status" aria-live="polite"></p>
+        <button type="button" class="default__button" id="cart-checkout">Proceed to checkout</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { checkout, formatMoney, initCart, isCartReady, onCartChange, removeItem, updateItem, getCartNotice } from '@/lib/cart-store';
+  import type { Cart, CartLine } from '@/lib/shopify/types';
+
+  const ready = document.getElementById('cart-ready');
+  const empty = document.getElementById('cart-empty');
+  const content = document.getElementById('cart-content');
+  const lines = document.getElementById('cart-lines');
+  const subtotal = document.getElementById('cart-subtotal');
+
+  const render = (cart: Cart | null) => {
+    if (!isCartReady()) return;
+    if (ready) ready.hidden = true;
+    if (!cart || cart.lines.length === 0) {
+      if (empty) empty.hidden = false;
+      if (content) content.hidden = true;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    if (content) content.hidden = false;
+    if (subtotal) subtotal.textContent = formatMoney(cart.cost.subtotalAmount);
+    if (!lines) return;
+    lines.innerHTML = cart.lines.map((line: CartLine) => `
+      <div class="cart-line" data-line-id="${line.id}">
+        <strong>${line.merchandise.product.title}</strong>
+        <span>${line.merchandise.title}</span>
+        <input class="cart-quantity" type="number" min="1" max="99" value="${line.quantity}" aria-label="Quantity">
+        <strong>${formatMoney(line.cost.totalAmount)}</strong>
+        <button type="button" class="cart-remove">Remove</button>
+      </div>
+    `).join('');
+    const notice = document.getElementById('cart-notice');
+    if (notice) notice.textContent = getCartNotice() ?? '';
+  };
+
+  onCartChange(render);
+  void initCart();
+  document.getElementById('cart-checkout')?.addEventListener('click', checkout);
+  lines?.addEventListener('change', (event) => {
+    const target = event.target as HTMLElement;
+    const line = target.closest('[data-line-id]') as HTMLElement | null;
+    if (line && target.classList.contains('cart-quantity')) {
+      void updateItem(line.dataset.lineId!, Number((target as HTMLInputElement).value));
+    }
+  });
+  lines?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const line = target.closest('[data-line-id]') as HTMLElement | null;
+    if (line && target.classList.contains('cart-remove')) void removeItem(line.dataset.lineId!);
+  });
+</script>

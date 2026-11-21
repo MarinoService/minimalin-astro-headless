@@ -1,0 +1,411 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import { testimonials } from '@/data/testimonials';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { blogPosts } from '@/data/blog';
+import { getImageUrl } from '@/lib/assets';
+import type { HeroSlide } from '@/types';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+const shopHighlights = products.slice(0, 4);
+const featuredProducts = products.slice(4, 8);
+const moreToExplore = products.slice(8, 12);
+const latestPosts = blogPosts.slice(0, 6);
+
+const heroSlides: HeroSlide[] = [
+  {
+    title: 'Men Collection',
+    subtitle: 'Enchanting Styles for Dreamy Souls.',
+    image: 'herobanner/main_herobanner__2.png',
+    ctaHref: '/products',
+    ctaLabel: 'Shop Now',
+  },
+  {
+    title: 'Women Collection',
+    subtitle: 'Enchanting Styles for Dreamy Souls.',
+    image: 'herobanner/main_herobanner__1.png',
+    ctaHref: '/products',
+    ctaLabel: 'Shop Now',
+  },
+  {
+    title: 'Kids Collection',
+    subtitle: 'Enchanting Styles for Dreamy Souls.',
+    image: 'herobanner/main_herobanner__3.png',
+    ctaHref: '/products',
+    ctaLabel: 'Shop Now',
+  },
+];
+
+const promoBanners = [
+  {
+    image: 'banner/banner__1.png',
+    title: 'Suits & Formalwear',
+    href: '/products',
+  },
+  {
+    image: 'banner/banner__2.png',
+    title: 'Tops & Gowns',
+    href: '/products',
+  },
+];
+
+const features = [
+  { icon: 'feature/feature__1.svg', title: 'Free Shipping', text: 'On orders over <strong>$99.</strong>' },
+  { icon: 'feature/feature__2.svg', title: 'Money Back', text: 'Money back in 15 days..' },
+  { icon: 'feature/feature__3.svg', title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { icon: 'feature/feature__4.svg', title: 'Online Support', text: 'Ensure the product quality.' },
+];
+
+const instagramImages = [
+  'instagram/gallery-1.jpg',
+  'instagram/gallery-2.jpg',
+  'instagram/gallery-3.jpg',
+  'instagram/gallery-4.jpg',
+  'instagram/gallery-6.jpg',
+  'instagram/gallery-7.jpg',
+];
+
+const brandImages = [
+  'brand/brand-logo-1.png',
+  'brand/brand-logo-2.png',
+  'brand/brand-logo-3.png',
+  'brand/brand-logo-4.png',
+  'brand/brand-logo-5.png',
+  'brand/brand-logo-6.png',
+  'brand/brand-logo-7.png',
+  'brand/brand-logo-8.png',
+];
+---
+
+<BaseLayout
+  title="Home"
+  description="Minimalin — premium fashion, beauty, electronics, and jewelry eCommerce."
+  currentPath={currentPath}
+>
+  <!-- herobanner__start -->
+  <div class="herobanner home1-hero" data-reveal>
+    <div class="container-fluid hero__fullwidth__spacing">
+      <div class="herobanner__inner">
+        <div class="container herobannerarea__slider slider__default__arrow slider__default__dot">
+          {
+            heroSlides.map((slide) => (
+              <div class="herobannerarea__slider__single">
+                <div class="row align-items-center">
+                  <div class="col-xl-6 col-lg-6 col-md-6 col-12 herobanner__text__side">
+                    <div class="herobanner__text__wraper ltn__slide-animation">
+                      <h1 class="herobanner__title herobanner__title__color animated">{slide.title}</h1>
+                      <div class="herobanner__text herobanner__text__color animated">
+                        <p>{slide.subtitle}</p>
+                      </div>
+                      <div class="herobanner__button herobanner__button__color animated">
+                        <a href={slide.ctaHref} class="default__button" tabindex="0">{slide.ctaLabel}</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-xl-6 col-lg-6 col-md-6 col-12 herobanner__img__side">
+                    <div class="herobanner__img">
+                      <img src={getImageUrl(slide.image)} alt={slide.title} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- herobanner__end -->
+
+  <!-- banner__section__start -->
+  <div class="banner sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        {
+          promoBanners.map((banner) => (
+            <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+              <div class="banner__img">
+                <img src={getImageUrl(banner.image)} alt={banner.title} />
+                <div class="banner__info">
+                  <h2><a href={banner.href}>{banner.title}</a></h2>
+                  <div class="banner__button">
+                    <a class="default__button btn__black" href={banner.href}>Shop Now</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <!-- banner__section__end -->
+
+  <!-- best__selling__start -->
+  <div class="best__selling sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <div class="section__title">
+            <h2>Shop Highlights</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row grid__responsive">
+        {shopHighlights.map((product) => (
+          <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-6">
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <!-- best__selling__end -->
+
+  <!-- seasonal product feature -->
+  <div class="cowndown__banner" data-reveal>
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+          <div class="cowndown__banner__inner">
+            <div class="cowndown__banner__title">
+              <h2>A frame for every kind of <span>day.</span></h2>
+            </div>
+            <p>Find a finishing touch in our Stylist Sunglass collection.</p>
+            <div class="cowndown__banner__cowndown home-weekly-countdown" role="timer" aria-label="Time until the next weekly refresh" aria-live="off" data-weekly-countdown>
+              <div class="count">
+                <p data-countdown-days>--</p>
+                <span>Days</span>
+              </div>
+              <div class="count">
+                <p data-countdown-hours>--</p>
+                <span>Hours</span>
+              </div>
+              <div class="count">
+                <p data-countdown-minutes>--</p>
+                <span>Minutes</span>
+              </div>
+              <div class="count">
+                <p data-countdown-seconds>--</p>
+                <span>Seconds</span>
+              </div>
+            </div>
+            <div class="cowndown__banner__button">
+              <a class="default__button" href="/products/stylist-sunglass">Shop sunglasses</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+          <div class="cowndown__banner__img">
+            <img src={getImageUrl('banner/banner__3.png')} alt="Stylist sunglasses with a dark case" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- seasonal product feature end -->
+
+    <!-- feature__section__start -->
+  <div class="feture__section sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="section__title text-center">
+            <h2>Featured Collection</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+        {featuredProducts.map((product) => (
+          <div class="col-xl-3 column__custom__class">
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="feture__section__button text-center">
+            <a class="default__button" href="/products">View All</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- feature__section__end -->
+
+  <!-- feature__section__start -->
+  <div class="feture__section sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="section__title text-center">
+            <h2>More to Explore</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+        {moreToExplore.map((product) => (
+          <div class="col-xl-3 column__custom__class">
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="feture__section__button text-center">
+            <a class="default__button" href="/products">View All</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- feature__section__end -->
+
+  <!-- animate__content__start -->
+  <div class="animate__content sp_bottom_100" data-reveal>
+    <div class="container-fluid full__width__padding">
+      <div class="animate__content__wrap">
+        {[
+          'Returns accepted for 30 days',
+          'Free return shipping',
+          'No restocking fee',
+          'No final sale items',
+          '100% Payment Secure',
+          'Online Support',
+          'Returns accepted for 30 days',
+          'Free return shipping',
+          'No restocking fee',
+          'No final sale items',
+          '100% Payment Secure',
+          'Online Support',
+        ].map((text, index) => (
+          <div class={`animate__content__single${index % 2 === 1 ? ' animate__content__single--2' : ''}`}>
+            <span>{text}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <!-- animate__content__end -->
+
+  <!-- blog__section__start -->
+  <div class="blog sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="section__title text-center">
+            <h2>Latest Blog</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row row__custom__class blog__slider__active slider__default__arrow slider__default__dot">
+        {latestPosts.map((post) => (
+          <BlogCard post={post} variant="slider" />
+        ))}
+      </div>
+    </div>
+  </div>
+  <!-- blog__section__end -->
+
+  <div class="feature__2 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        {
+          features.map((feature) => (
+            <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
+              <div class="feature__2__single">
+                <div class="feature__2__icon">
+                  <img src={getImageUrl(feature.icon)} alt={feature.title} />
+                </div>
+                <div class="feature__2__text">
+                  <h4>{feature.title}</h4>
+                  <p set:html={feature.text} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  <!-- feature__2 section end -->
+
+  <!-- instagram__start -->
+
+  <div class="instagram" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="section__title text-center">
+          <h2>Follow on Instagram</h2>
+          <p>
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" title="https://www.instagram.com/">
+              @marino-themes
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="instagram__img__wraper">
+      <div class="row row__custom__class instagram__slider__active slider__default__arrow slider__default__arrow--2 instagram__scroll__track">
+        {
+          instagramImages.map((image) => (
+            <div class="col-sm-12 column__custom__class">
+              <div class="instagram__img">
+                <a class="popup__img" href={getImageUrl(image)}>
+                  <img src={getImageUrl(image)} alt="Instagram Gallery Image" />
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <!-- instagram__end -->
+</BaseLayout>
+
+<script>
+  const countdown = document.querySelector<HTMLElement>('[data-weekly-countdown]');
+
+  if (countdown) {
+    const daysValue = countdown.querySelector<HTMLElement>('[data-countdown-days]');
+    const hoursValue = countdown.querySelector<HTMLElement>('[data-countdown-hours]');
+    const minutesValue = countdown.querySelector<HTMLElement>('[data-countdown-minutes]');
+    const secondsValue = countdown.querySelector<HTMLElement>('[data-countdown-seconds]');
+
+    const getNextWeeklyRefresh = (now: Date): Date => {
+      const refresh = new Date(now);
+      const daysUntilMonday = (8 - now.getDay()) % 7;
+      refresh.setDate(now.getDate() + daysUntilMonday);
+      refresh.setHours(0, 0, 0, 0);
+
+      if (refresh <= now) refresh.setDate(refresh.getDate() + 7);
+      return refresh;
+    };
+
+    let refreshAt = getNextWeeklyRefresh(new Date());
+
+    const updateCountdown = () => {
+      const remainingSeconds = Math.max(0, Math.floor((refreshAt.getTime() - Date.now()) / 1000));
+      const days = Math.floor(remainingSeconds / 86400);
+      const hours = Math.floor((remainingSeconds % 86400) / 3600);
+      const minutes = Math.floor((remainingSeconds % 3600) / 60);
+      const seconds = remainingSeconds % 60;
+
+      if (daysValue) daysValue.textContent = String(days).padStart(2, '0');
+      if (hoursValue) hoursValue.textContent = String(hours).padStart(2, '0');
+      if (minutesValue) minutesValue.textContent = String(minutes).padStart(2, '0');
+      if (secondsValue) secondsValue.textContent = String(seconds).padStart(2, '0');
+
+      if (refreshAt.getTime() <= Date.now()) refreshAt = getNextWeeklyRefresh(new Date());
+    };
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+  }
+</script>

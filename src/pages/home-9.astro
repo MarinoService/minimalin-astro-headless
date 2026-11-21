@@ -1,0 +1,242 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { blogPosts } from '@/data/blog';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { getImageUrl } from '@/lib/assets';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+const heroSlides = [
+  { image: 'herobanner/main_herobanner__2.png', title: 'Men Collection' },
+  { image: 'herobanner/main_herobanner__1.png', title: 'Women Collection' },
+  { image: 'herobanner/main_herobanner__3.png', title: 'Kids Collection' },
+];
+const sellingGroups = [
+  { id: 'men', label: 'Man', products: products.slice(0, 4) },
+  { id: 'women', label: 'Woman', products: products.slice(4, 8) },
+  { id: 'baby', label: 'Baby', products: products.slice(8, 12) },
+].map((group) => ({
+  ...group,
+  products: group.products.map((product, index) => ({
+    ...product,
+    id: `home9-${group.id}-${product.id}`,
+    name: group.id === 'men' && index === 0 ? 'W. Men Formal T-shirt' : product.name,
+  })),
+}));
+const featuredProducts = products.slice(0, 4).map((product) => ({
+  ...product,
+  id: `home9-featured-${product.id}`,
+}));
+const newProducts = products.slice(4, 8).map((product) => ({
+  ...product,
+  id: `home9-new-${product.id}`,
+}));
+const blogItems = blogPosts.slice(0, 6);
+const instagramImages = [1, 2, 3, 4, 6, 7].map((number) => `instagram/gallery-${number}.jpg`);
+const benefits = [
+  { title: 'Free Shipping', text: 'On orders over $99.' },
+  { title: 'Money Back', text: 'Money back in 15 days..' },
+  { title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { title: 'Online Support', text: 'Ensure the product quality.' },
+];
+---
+
+<BaseLayout
+  title="Home 9 | Minimalin Dark Fashion"
+  description="Explore fashion for men, women and kids in Minimalin's dark-themed storefront."
+  currentPath={currentPath}
+  headerVariant="layout9"
+>
+  <main class="home-9-page">
+    <section class="herobanner home9-hero" aria-label="Fashion collections">
+      <div class="container-fluid hero__fullwidth__spacing">
+        <div class="herobanner__inner">
+          <div class="container herobannerarea__slider slider__default__arrow slider__default__dot">
+            {heroSlides.map((slide) => (
+              <div class="herobannerarea__slider__single">
+                <div class="row align-items-center">
+                  <div class="col-xl-6 col-lg-6 col-md-6 col-12 herobanner__text__side">
+                    <div class="herobanner__text__wraper ltn__slide-animation">
+                      <h1 class="herobanner__title herobanner__title__color animated">{slide.title}</h1>
+                      <div class="herobanner__text herobanner__text__color animated"><p>Enchanting Styles for Dreamy Souls.</p></div>
+                      <div class="herobanner__button herobanner__button__color animated"><a href="/products" class="default__button">Shop Now</a></div>
+                    </div>
+                  </div>
+                  <div class="col-xl-6 col-lg-6 col-md-6 col-12 herobanner__img__side">
+                    <div class="herobanner__img"><img src={getImageUrl(slide.image)} alt={slide.title} /></div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner sp_top_80 sp_bottom_80 home9-banners" aria-label="Shop fashion">
+      <div class="container">
+        <div class="row">
+          <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+            <a class="banner__img" href="/products">
+              <img src={getImageUrl('banner/banner__dark__1.png')} alt="Suits and formalwear" loading="lazy" />
+              <span class="banner__info"><span class="home9-banner-title">Suits &amp; Formalwear</span><span class="banner__button"><span class="default__button btn__black">Shop Now</span></span></span>
+            </a>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-6 col-12">
+            <a class="banner__img" href="/products">
+              <img src={getImageUrl('banner/banner__dark__2.png')} alt="Tops and gowns" loading="lazy" />
+              <span class="banner__info"><span class="home9-banner-title">Tops &amp; Gowns</span><span class="banner__button"><span class="default__button btn__black">Shop Now</span></span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="best__selling sp_bottom_80" aria-labelledby="home-9-best-selling">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12"><div class="section__title"><h2 id="home-9-best-selling">Best Selling</h2></div></div>
+          <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
+            <div class="best__selling__tab">
+              <ul class="nav best__selling__tab__wrap" role="tablist" aria-label="Best-selling categories">
+                {sellingGroups.map((group, index) => (
+                  <li class="nav-item" role="presentation">
+                    <button class:list={['product__tap__link', { active: index === 0 }]} type="button" role="tab" id={`home9-tab-${group.id}`} aria-controls={`home9-panel-${group.id}`} aria-selected={index === 0} data-home9-tab={group.id}>
+                      {group.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="home9-tab-panels">
+          {sellingGroups.map((group, index) => (
+            <div class="home9-tab-panel" role="tabpanel" id={`home9-panel-${group.id}`} aria-labelledby={`home9-tab-${group.id}`} data-home9-panel={group.id} hidden={index !== 0}>
+              <div class="row grid__responsive">
+                {group.products.map((product) => (
+                  <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-6"><ProductCard product={product} /></div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="cowndown__banner home9-offer" aria-label="Special offer">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12">
+            <div class="cowndown__banner__inner">
+              <div class="cowndown__banner__title"><h2>Best Offer - Up to <span>50%</span></h2></div>
+              <p>Explore our latest New Arrivals &amp; unlock discounts of up to 50% off!</p>
+              <div class="cowndown__banner__cowndown" aria-label="Limited time offer" data-home9-countdown="2027-01-01T00:00:00">
+                <div class="count"><p data-home9-days>00</p><span>Days</span></div>
+                <div class="count"><p data-home9-hours>00</p><span>Hours</span></div>
+                <div class="count"><p data-home9-minutes>00</p><span>Min</span></div>
+                <div class="count"><p data-home9-seconds>00</p><span>Sec</span></div>
+              </div>
+              <div class="cowndown__banner__button"><a class="default__button" href="/products">Shop Now</a></div>
+            </div>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-12 col-12"><div class="cowndown__banner__img"><img src={getImageUrl('banner/banner__3.png')} alt="Featured seasonal fashion offer" loading="lazy" /></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feture__section sp_top_80 sp_bottom_80" aria-labelledby="home-9-featured">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center"><h2 id="home-9-featured">Featured Collection</h2></div></div></div>
+        <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+          {featuredProducts.map((product) => <div class="col-xl-3 column__custom__class"><ProductCard product={product} /></div>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="feture__section sp_bottom_80" aria-labelledby="home-9-new">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center"><h2 id="home-9-new">New Arrivals</h2></div></div></div>
+        <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+          {newProducts.map((product) => <div class="col-xl-3 column__custom__class"><ProductCard product={product} /></div>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="blog sp_top_80 sp_bottom_80" aria-labelledby="home-9-blog">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center"><h2 id="home-9-blog">Latest Blog</h2></div></div></div>
+        <div class="row row__custom__class blog__slider__active slider__default__arrow slider__default__dot">
+          {blogItems.map((post) => <BlogCard post={post} variant="slider" />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="feature__2 feature__3 sp_bottom_80 home9-benefits" aria-label="Shopping benefits">
+      <div class="container"><div class="row"><div class="col-xl-12"><div class="feature__border">
+        {benefits.map((benefit) => <div class="feature__2__single feature__3__single"><div class="feature__2__text"><h4>{benefit.title}</h4><p>{benefit.text}</p></div></div>)}
+      </div></div></div></div>
+    </section>
+
+    <section class="instagram home9-instagram" aria-labelledby="home-9-instagram">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center"><h2 id="home-9-instagram">Follow on Instagram</h2><p><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">@marino-themes</a></p></div></div></div>
+      </div>
+      <div class="instagram__img__wraper">
+        <div class="row row__custom__class instagram__slider__active slider__default__arrow slider__default__arrow--2">
+          {instagramImages.map((image, index) => {
+            const imageUrl = getImageUrl(image);
+            return <div class="col-sm-12 column__custom__class"><div class="instagram__img"><a class="popup__img" href={imageUrl}><img src={imageUrl} alt={`Minimalin Instagram fashion photo ${index + 1}`} loading="lazy" /></a></div></div>;
+          })}
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const home9Tabs = document.querySelectorAll<HTMLButtonElement>('[data-home9-tab]');
+    const home9Panels = document.querySelectorAll<HTMLElement>('[data-home9-panel]');
+
+    home9Tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const selected = tab.dataset.home9Tab;
+        home9Tabs.forEach((candidate) => {
+          const isSelected = candidate === tab;
+          candidate.classList.toggle('active', isSelected);
+          candidate.setAttribute('aria-selected', String(isSelected));
+        });
+        home9Panels.forEach((panel) => {
+          panel.hidden = panel.dataset.home9Panel !== selected;
+        });
+      });
+    });
+
+    const countdown = document.querySelector<HTMLElement>('[data-home9-countdown]');
+    const countdownDate = countdown?.dataset.home9Countdown;
+    const countdownTarget = countdownDate ? new Date(countdownDate).getTime() : Number.NaN;
+
+    if (countdown && Number.isFinite(countdownTarget)) {
+      const updateCountdown = () => {
+        const remaining = Math.max(0, countdownTarget - Date.now());
+        const values = {
+          days: Math.floor(remaining / 86_400_000),
+          hours: Math.floor((remaining % 86_400_000) / 3_600_000),
+          minutes: Math.floor((remaining % 3_600_000) / 60_000),
+          seconds: Math.floor((remaining % 60_000) / 1_000),
+        };
+
+        Object.entries(values).forEach(([unit, value]) => {
+          const output = countdown.querySelector<HTMLElement>(`[data-home9-${unit}]`);
+          if (output) output.textContent = String(value).padStart(2, '0');
+        });
+      };
+
+      updateCountdown();
+      window.setInterval(updateCountdown, 1000);
+    }
+  </script>
+</BaseLayout>

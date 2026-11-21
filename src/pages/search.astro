@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { products } from '@/data/products';
+
+const currentPath = Astro.url.pathname;
+const searchQuery = Astro.url.searchParams.get('q')?.trim() ?? '';
+const normalizedQuery = searchQuery.toLowerCase();
+
+const filteredProducts = searchQuery
+  ? products.filter((product) => {
+      const haystack = [
+        product.name,
+        product.category,
+        product.vendor,
+        product.type,
+        product.description,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+      return haystack.includes(normalizedQuery);
+    })
+  : products;
+---
+
+<BaseLayout
+  title="Search"
+  description="Search products across the Minimalin store by name, category, vendor, type, or keyword."
+  currentPath={currentPath}
+>
+  <PageHero
+    title={searchQuery ? `Search Results` : 'Search'}
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Search' },
+    ]}
+  />
+
+  <div class="shop sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-9 col-md-10 col-12">
+          <form class="search-page__form" action="/search" method="get" role="search">
+            <div class="header__form__search search-page__box">
+              <input
+                type="search"
+                name="q"
+                value={searchQuery}
+                placeholder="Search products, categories, or brands"
+                class="input-text"
+                autocomplete="off"
+              />
+              <button type="submit" aria-label="Search products">
+                <i class="fa fa-search"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="row mt-4">
+        <div class="col-12">
+          <div class="shop__number">
+            <span>
+              {
+                searchQuery
+                  ? `Showing ${filteredProducts.length} result${filteredProducts.length === 1 ? '' : 's'} for “${searchQuery}”`
+                  : `Showing all ${filteredProducts.length} products`
+              }
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {
+        filteredProducts.length > 0 ? (
+          <div class="row grid__responsive mt-4">
+            {
+              filteredProducts.map((product) => (
+                <div
+                  class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-6"
+                  data-product-name={product.name}
+                  data-product-price={product.price}
+                  data-product-order={Number(product.id) || 0}
+                  data-category={product.category}
+                  data-colors={product.colors?.join(' ') ?? ''}
+                  data-sizes={product.sizes?.join(' ') ?? ''}
+                  data-vendor={product.vendor ?? 'Minimalin'}
+                  data-product-type={product.type ?? ''}
+                  data-in-stock={product.inStock && product.inStock > 0 ? 'true' : 'false'}
+                >
+                  <ProductCard product={product} />
+                </div>
+              ))
+            }
+          </div>
+        ) : (
+          <div class="row mt-5">
+            <div class="col-12">
+              <div class="text-center">
+                <h4>No products found for “{searchQuery}”</h4>
+                <p class="mb-0">Try a different keyword, category, or brand name.</p>
+              </div>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import { services } from '@/data/services';
+import { getImageUrl } from '@/lib/assets';
+
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout
+  title="Services"
+  description="Explore Minimalin creative services — design, styling, and brand consultation."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Service"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Service' },
+    ]}
+  />
+
+  <div class="service sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        {
+          services.map((service) => (
+            <div class="col-xl-4 col-lg-4 col-md-6 col-12">
+              <div class="service__single">
+                <div class="service__img">
+                  <img src={getImageUrl(service.image)} alt={service.title} />
+                </div>
+                <div class="service__text">
+                  <h3><a href={`/services/${service.slug}`}>{service.title}</a></h3>
+                  <p>{service.excerpt}</p>
+                  <a href={`/services/${service.slug}`} class="service__button">Learn More</a>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="coll__section sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container coll__color">
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="coll__section__inner text-center">
+            <h6>Custom Order</h6>
+            <h1>+0123-456789</h1>
+            <div class="button__wrapper">
+              <a href="tel:+0123456789" class="default__button">Make a Call</a>
+              <a href="/contact" class="btn__black default__button">Send Message</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

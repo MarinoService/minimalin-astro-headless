@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+
+const currentPath = Astro.url.pathname;
+
+const changelog = [
+  {
+    version: '1.0.0',
+    date: '2024-08-01',
+    changes: [
+      'Initial Astro release of Minimalin theme',
+      'Home, shop, product detail, blog, and service pages',
+      'Local cart with checkout flow',
+      'Responsive layout with Bootstrap 5 grid',
+      'Tailwind CSS integration for custom overrides',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Changelog"
+  description="Version history and release notes for the Minimalin Astro theme."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Changelog"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Changelog' },
+    ]}
+  />
+
+  <div class="sp_top_80 sp_bottom_100 page-top-gap" data-reveal>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+          {
+            changelog.map((entry) => (
+              <article class="sp_bottom_50">
+                <h2>
+                  v{entry.version}
+                  <small class="text-muted ms-2">{entry.date}</small>
+                </h2>
+                <ul class="sp_top_20">
+                  {entry.changes.map((change) => <li>{change}</li>)}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

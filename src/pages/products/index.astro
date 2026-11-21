@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+
+export const prerender = true;
+
+const page = isShopifyConfigured
+  ? await getProducts({ pageSize: 250, sortKey: 'BEST_SELLING' })
+  : null;
+const products = page
+  ? page.items.map(toThemeProductCard)
+  : localProducts;
+---
+
+<BaseLayout title="Shop" description="Browse the Minimalin collection." currentPath="/products">
+  <PageHero title="Shop" breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Shop' }]} />
+  <div class="shop sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="row">
+            {products.map((product) => (
+              <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,323 @@
+---
+interface Props {
+  code: '401' | '404';
+  eyebrow: string;
+  title: string;
+  description: string;
+  primaryHref: string;
+  primaryLabel: string;
+  secondaryHref: string;
+  secondaryLabel: string;
+}
+
+const {
+  code,
+  eyebrow,
+  title,
+  description,
+  primaryHref,
+  primaryLabel,
+  secondaryHref,
+  secondaryLabel,
+} = Astro.props;
+---
+
+<main class="error-state" aria-labelledby="error-title">
+  <div class="error-state__frame">
+    <div class="error-state__visual" aria-hidden="true">
+      <span class="error-state__orbit error-state__orbit--outer"></span>
+      <span class="error-state__orbit error-state__orbit--inner"></span>
+      <span class="error-state__code">{code}</span>
+      <span class="error-state__seal">
+        {code === '404' ? (
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M8 18h32l-3 23H11L8 18Z" />
+            <path d="M17 19v-5a7 7 0 0 1 14 0v5M19 28c1.5-2 3-3 5-3s3.5 1 5 3M20 33h.01M28 33h.01" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="9" y="21" width="30" height="22" rx="3" />
+            <path d="M16 21v-7a8 8 0 0 1 16 0v7M24 29v6M24 12h.01" />
+          </svg>
+        )}
+      </span>
+      <span class="error-state__spark error-state__spark--one"></span>
+      <span class="error-state__spark error-state__spark--two"></span>
+    </div>
+
+    <div class="error-state__content">
+      <p class="error-state__eyebrow"><span></span>{eyebrow}</p>
+      <p class="error-state__code-label">Error {code}</p>
+      <h1 id="error-title">{title}</h1>
+      <p class="error-state__description">{description}</p>
+      <div class="error-state__actions">
+        <a class="default__button error-state__primary" href={primaryHref}>
+          {primaryLabel}<span aria-hidden="true">→</span>
+        </a>
+        <a class="error-state__secondary" href={secondaryHref}>{secondaryLabel}</a>
+      </div>
+      <p class="error-state__signature">Minimalin <span>—</span> thoughtfully found.</p>
+    </div>
+  </div>
+</main>
+
+<style>
+  .error-state {
+    --error-ink: #25221f;
+    --error-copy: #716d67;
+    --error-border: #e9e5df;
+    --error-surface: #f8f7f4;
+    --error-blue: var(--brand-accent, #0a78bc);
+    padding: clamp(52px, 8vw, 104px) 24px;
+    background:
+      radial-gradient(ellipse at 19% 50%, rgba(10, 120, 188, 0.045), transparent 36%),
+      #fff;
+  }
+
+  .error-state__frame {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(42px, 8vw, 108px);
+    width: min(100%, 1060px);
+    min-height: 450px;
+    margin: 0 auto;
+    padding: clamp(28px, 6vw, 72px);
+    border: 1px solid var(--error-border);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 28px 80px rgba(48, 41, 34, 0.06);
+  }
+
+  .error-state__visual {
+    position: relative;
+    display: grid;
+    min-height: 310px;
+    place-items: center;
+    overflow: hidden;
+    background-color: var(--error-surface);
+    background-image:
+      linear-gradient(rgba(10, 120, 188, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10, 120, 188, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .error-state__code {
+    position: relative;
+    z-index: 1;
+    color: var(--error-ink);
+    font-family: var(--headingFont, "Futura Std", sans-serif);
+    font-size: clamp(112px, 16vw, 190px);
+    font-weight: 700;
+    letter-spacing: -0.095em;
+    line-height: 0.9;
+  }
+
+  .error-state__orbit {
+    position: absolute;
+    border: 1px solid rgba(10, 120, 188, 0.16);
+    border-radius: 50%;
+    aspect-ratio: 1;
+  }
+
+  .error-state__orbit--outer {
+    width: 76%;
+  }
+
+  .error-state__orbit--inner {
+    width: 58%;
+    border-style: dashed;
+  }
+
+  .error-state__seal {
+    position: absolute;
+    right: 15%;
+    bottom: 16%;
+    z-index: 2;
+    display: grid;
+    width: 58px;
+    height: 58px;
+    place-items: center;
+    border: 1px solid rgba(10, 120, 188, 0.24);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--error-blue);
+    box-shadow: 0 8px 24px rgba(10, 120, 188, 0.12);
+  }
+
+  .error-state__seal svg {
+    width: 30px;
+    height: 30px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+
+  .error-state__spark {
+    position: absolute;
+    z-index: 1;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--error-blue);
+  }
+
+  .error-state__spark--one {
+    top: 21%;
+    right: 24%;
+  }
+
+  .error-state__spark--two {
+    bottom: 24%;
+    left: 18%;
+    width: 5px;
+    height: 5px;
+    opacity: 0.48;
+  }
+
+  .error-state__content {
+    max-width: 430px;
+  }
+
+  .error-state__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 34px;
+    color: var(--error-copy);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .error-state__eyebrow span {
+    width: 24px;
+    height: 1px;
+    background: var(--error-blue);
+  }
+
+  .error-state__code-label {
+    margin: 0 0 8px;
+    color: var(--error-blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .error-state__content h1 {
+    margin: 0;
+    color: var(--error-ink);
+    font-family: var(--headingFont, "Futura Std", sans-serif);
+    font-size: clamp(34px, 4.2vw, 54px);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    line-height: 1.06;
+  }
+
+  .error-state__description {
+    max-width: 390px;
+    margin: 20px 0 0;
+    color: var(--error-copy);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .error-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 24px;
+    margin-top: 32px;
+  }
+
+  .error-state__primary {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 20px;
+    padding: 0 20px;
+    text-decoration: none;
+  }
+
+  .error-state__secondary {
+    color: var(--error-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration-color: rgba(37, 34, 31, 0.3);
+    text-underline-offset: 4px;
+  }
+
+  .error-state__secondary:hover {
+    color: var(--error-blue);
+  }
+
+  .error-state__signature {
+    margin: 48px 0 0;
+    color: #928b83;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .error-state__signature span {
+    padding: 0 4px;
+    color: var(--error-blue);
+  }
+
+  .error-state__primary:focus-visible,
+  .error-state__secondary:focus-visible {
+    outline: 2px solid var(--error-blue);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .error-state {
+      padding: 36px 16px 56px;
+    }
+
+    .error-state__frame {
+      grid-template-columns: 1fr;
+      gap: 34px;
+      min-height: auto;
+      padding: 18px;
+    }
+
+    .error-state__visual {
+      min-height: clamp(220px, 62vw, 300px);
+    }
+
+    .error-state__code {
+      font-size: clamp(112px, 35vw, 164px);
+    }
+
+    .error-state__content {
+      padding: 4px 4px 8px;
+    }
+
+    .error-state__eyebrow {
+      margin-bottom: 24px;
+    }
+
+    .error-state__signature {
+      margin-top: 34px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .error-state__frame {
+      animation: error-state-enter 480ms ease-out both;
+    }
+
+    @keyframes error-state-enter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+</style>

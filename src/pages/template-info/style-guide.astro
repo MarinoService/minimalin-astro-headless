@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+
+const currentPath = Astro.url.pathname;
+
+const colors = [
+  { name: 'Primary', var: '--primaryColor', fallback: '#ff5c00' },
+  { name: 'Secondary', var: '--secondaryColor', fallback: '#1a1a1a' },
+  { name: 'Body Text', var: '--bodyColor', fallback: '#666666' },
+  { name: 'Border', var: '--borderColor', fallback: '#eeeeee' },
+  { name: 'White', var: '--whiteColor', fallback: '#ffffff' },
+];
+---
+
+<BaseLayout
+  title="Style Guide"
+  description="Minimalin theme style guide — colors, typography, and UI components."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Style Guide"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Style Guide' },
+    ]}
+  />
+
+  <div class="sp_top_80 sp_bottom_100 page-top-gap" data-reveal>
+    <div class="container">
+      <section class="sp_bottom_60">
+        <h2 class="sp_bottom_30">Colors</h2>
+        <div class="row">
+          {
+            colors.map((color) => (
+              <div class="col-xl-2 col-lg-3 col-md-4 col-6 sp_bottom_20">
+                <div
+                  style={`background: var(${color.var}, ${color.fallback}); height: 80px; border-radius: 8px; border: 1px solid var(--borderColor, #eee);`}
+                ></div>
+                <p class="sp_top_10 mb-0"><strong>{color.name}</strong></p>
+                <small>{color.var}</small>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="sp_bottom_60">
+        <h2 class="sp_bottom_30">Typography</h2>
+        <h1>Heading 1 — Minimalin</h1>
+        <h2 class="sp_top_20">Heading 2 — Section Title</h2>
+        <h3 class="sp_top_20">Heading 3 — Card Title</h3>
+        <p class="sp_top_20">
+          Body text — Minimalin is a production Astro eCommerce theme for fashion, beauty, electronics, and jewelry stores.
+        </p>
+      </section>
+
+      <section class="sp_bottom_60">
+        <h2 class="sp_bottom_30">Buttons</h2>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#" class="default__button">Default Button</a>
+          <a href="#" class="default__button btn__black">Black Button</a>
+          <button type="button" class="default__button" disabled>Disabled</button>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sp_bottom_30">Badges</h2>
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+          <span class="new__badge">New</span>
+          <span class="sale__badge">-25%</span>
+          <span class="header__label">New</span>
+          <span class="header__label hot__color">Hot</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

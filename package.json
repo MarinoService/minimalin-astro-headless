@@ -1,0 +1,50 @@
+{
+  "name": "minimalin",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Minimalin — a production Astro eCommerce theme for fashion, beauty, electronics, and jewelry.",
+  "keywords": [
+    "astro",
+    "theme",
+    "ecommerce",
+    "fashion",
+    "beauty",
+    "cosmetic",
+    "electronics",
+    "jewelry",
+    "tailwind"
+  ],
+  "author": {
+    "name": "Marino Themes",
+    "email": "marino.themes@gmail.com",
+    "url": "https://marinothemes.com"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://minimalin.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MarinoService/minimalin"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler deploy",
+    "check": "astro check",
+    "shopify:check": "node --env-file=.env scripts/shopify-check.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.3.4",
+    "@astrojs/sitemap": "^3.7.0",
+    "astro": "^7.3.8",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/netlify": "^8.2.9",
+    "@astrojs/vercel": "^11.0.13",
+    "@tailwindcss/vite": "^4.1.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.149.0"
+  }
+}

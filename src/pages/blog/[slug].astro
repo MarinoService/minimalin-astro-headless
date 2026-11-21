@@ -1,0 +1,135 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import { blogPosts } from '@/data/blog';
+import { getImageUrl } from '@/lib/assets';
+import type { BlogPost } from '@/types';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return blogPosts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+---
+
+<BaseLayout
+  title={post.title}
+  description={post.excerpt}
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Blog Details"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Blog', href: '/blog' },
+      { label: post.title },
+    ]}
+  />
+
+  <div class="blog sp_bottom_80 sp_top_40 page-top-gap" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="ltn__blog-details-wrap--">
+            <div class="ltn__page-details-inner ltn__blog-details-inner">
+              <img class="img-fluid" src={getImageUrl(post.image)} alt={post.title} />
+            </div>
+            <h1 class="ltn__blog-title">{post.title}</h1>
+            <div class="ltn__blog-meta">
+              <ul>
+                <li class="ltn__blog-author">
+                  <i class="far fa-user"></i>by: {post.author}
+                </li>
+                <li class="ltn__blog-date">
+                  <i class="far fa-calendar-alt"></i>{formatDate(post.date)}
+                </li>
+                {
+                  post.comments !== undefined && (
+                    <li>
+                      <a href="#comments"><i class="fas fa-comment"></i>{post.comments} comments</a>
+                    </li>
+                  )
+                }
+              </ul>
+            </div>
+            <div class="sp_top_20" set:html={post.content} />
+          </div>
+
+          <hr />
+
+          {
+            post.tags && post.tags.length > 0 && (
+              <div class="ltn__blog-tags-social-media row sp_top_30 sp_bottom_50">
+                <div class="ltn__tagcloud-widget col-lg-8">
+                  <h4>Tags</h4>
+                  <ul>
+                    {
+                      post.tags.map((tag) => (
+                        <li><a href={`/blog/category/${tag}`}>{tag}</a></li>
+                      ))
+                    }
+                  </ul>
+                </div>
+                <div class="ltn__social-media text-lg-end col-lg-4">
+                  <h4>Share This Post</h4>
+                  <ul>
+                    <li><a href="#" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                    <li><a href="#" aria-label="Share on Twitter"><i class="fab fa-twitter"></i></a></li>
+                    <li><a href="#" aria-label="Share on Pinterest"><i class="fab fa-pinterest"></i></a></li>
+                  </ul>
+                </div>
+              </div>
+            )
+          }
+
+          <div class="contactarea__form__area__wrap sp_top_50">
+            <h4 class="contactarea__form__title">Post Comment</h4>
+            <div class="contactarea__form__area">
+              <form action="#" method="post">
+                <div class="row">
+                  <div class="col-12">
+                    <div class="contactarea__form__input">
+                      <input type="text" placeholder="Enter your name" name="name" required />
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="contactarea__form__input">
+                      <input type="email" placeholder="Enter email address" name="email" required />
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="contactarea__form__input">
+                      <textarea placeholder="Enter message" class="custom-textarea" name="message" required></textarea>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="contactarea__form__button">
+                      <button type="submit" class="default__button">Submit Comment</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

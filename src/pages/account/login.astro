@@ -1,0 +1,21 @@
+---
+// Initiates Shopify Customer Account API OAuth PKCE flow.
+// Redirect URI must be registered in Shopify Admin → Settings → Customer accounts.
+export const prerender = false;
+import { generatePkce, generateNonce, buildAuthUrl, getRequestOrigin, C_VERIFIER, C_STATE, C_NONCE } from '@/lib/customer-account';
+
+const { verifier, challenge } = await generatePkce();
+const state  = generateNonce();
+const nonce  = generateNonce();
+
+// getRequestOrigin reads X-Forwarded-Proto so ngrok gives https:// not http://.
+const origin  = getRequestOrigin(Astro.request);
+const secure  = origin.startsWith('https://');
+const opts    = { httpOnly: true, sameSite: 'lax' as const, secure, maxAge: 600, path: '/' };
+
+Astro.cookies.set(C_VERIFIER, verifier, opts);
+Astro.cookies.set(C_STATE,    state,    opts);
+Astro.cookies.set(C_NONCE,    nonce,    opts);
+
+return Astro.redirect(buildAuthUrl(`${origin}/account/authorize`, challenge, state, nonce));
+---

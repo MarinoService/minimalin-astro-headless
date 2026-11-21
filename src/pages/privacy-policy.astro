@@ -1,0 +1,39 @@
+---
+import PolicyPage from '@/components/ui/PolicyPage.astro';
+
+const sections = [
+  {
+    title: 'Information we collect',
+    paragraphs: [
+      'When you place an order or contact us, we may receive the information needed to fulfill your request, such as your name, email address, delivery details, and order information.',
+      'Payment details are collected securely by Shopify during hosted checkout. This site does not store your full card number.',
+    ],
+  },
+  {
+    title: 'How we use information',
+    paragraphs: [
+      'We use order and contact information to process purchases, provide customer support, communicate important order updates, and maintain the security of the store.',
+      'Wishlist items are saved in your browser storage so they remain available on that device. Clearing your browser data may remove them.',
+    ],
+  },
+  {
+    title: 'Service providers and sharing',
+    paragraphs: [
+      'Information is shared only as needed with service providers that support store operations, such as payment processing and delivery, or when disclosure is required by law. Those providers handle information under their own terms and privacy notices.',
+    ],
+  },
+  {
+    title: 'Retention and your choices',
+    paragraphs: [
+      'We retain order information for as long as needed to provide service and meet applicable record-keeping requirements. You may contact us to ask about the personal information associated with your order or to request help with a privacy concern.',
+    ],
+  },
+];
+---
+
+<PolicyPage
+  title="Privacy Policy"
+  description="Learn how Minimalin handles information when you browse, shop, or contact us."
+  introduction="We use the information needed to run the store, fulfill orders, and help customers. This policy explains what information may be used and why."
+  sections={sections}
+/>

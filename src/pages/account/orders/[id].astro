@@ -1,0 +1,119 @@
+---
+// /account/orders/:id — one order from the Customer Account API.
+// NEW in this skill (Glowvi only lists orders). The query uses documented
+// Customer Account API Order fields; run it once in the API's GraphiQL for
+// the pinned CUSTOMER_ACCOUNT_API_VERSION before shipping.
+// The API only returns the signed-in customer's own orders, so another
+// shopper's id comes back null — no extra ownership (IDOR) check is needed.
+// ADAPT: wrap in the project's own layout and restyle.
+export const prerender = false;
+import BaseLayout from '@/layouts/BaseLayout.astro'; // ADAPT: the project's layout
+import {
+  gqlCustomer,
+  getAccessToken,
+  getRequestOrigin,
+  CustomerApiError,
+} from '@/lib/customer-account';
+
+const accessToken = await getAccessToken(Astro.cookies, Astro.request);
+if (!accessToken) return Astro.redirect('/account/login');
+
+const numericId = Astro.params.id ?? '';
+if (!/^\d+$/.test(numericId)) return Astro.redirect('/account');
+
+interface Money { amount: string; currencyCode: string }
+interface LineItem {
+  title: string;
+  variantTitle: string | null;
+  quantity: number;
+  image: { url: string; altText: string | null } | null;
+  totalPrice: Money | null;
+}
+interface OrderData {
+  order: {
+    id: string;
+    name: string;
+    processedAt: string;
+    financialStatus: string | null;
+    statusPageUrl: string;
+    subtotal: Money | null;
+    totalShipping: Money | null;
+    totalTax: Money | null;
+    totalPrice: Money | null;
+    shippingAddress: { formatted: string[] } | null;
+    lineItems: { nodes: LineItem[] };
+  } | null;
+}
+
+let order: OrderData['order'] = null;
+try {
+  const data = await gqlCustomer<OrderData>(accessToken, getRequestOrigin(Astro.request), `
+    query OrderDetail($id: ID!) {
+      order(id: $id) {
+        id
+        name
+        processedAt
+        financialStatus
+        statusPageUrl
+        subtotal { amount currencyCode }
+        totalShipping { amount currencyCode }
+        totalTax { amount currencyCode }
+        totalPrice { amount currencyCode }
+        shippingAddress { formatted }
+        lineItems(first: 100) {
+          nodes {
+            title
+            variantTitle
+            quantity
+            image { url altText }
+            totalPrice { amount currencyCode }
+          }
+        }
+      }
+    }
+  `, { id: `gid://shopify/Order/${numericId}` });
+  order = data.order;
+} catch (err) {
+  console.error('[account/order] Customer API error:', (err as Error).message);
+  if (err instanceof CustomerApiError && err.status === 401) return Astro.redirect('/account/login');
+}
+
+if (!order) return Astro.redirect('/account');
+
+const fmtMoney = (m: Money | null) =>
+  m ? new Intl.NumberFormat('en-US', { style: 'currency', currency: m.currencyCode }).format(Number(m.amount)) : '—';
+const fmtDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(iso));
+---
+
+<BaseLayout title={`Order ${order.name}`} description="Order details.">
+  <main class="order">
+    <p><a href="/account">← All orders</a></p>
+    <h1>Order {order.name}</h1>
+    <p>{fmtDate(order.processedAt)} · {order.financialStatus ?? ''}</p>
+
+    <ul>
+      {order.lineItems.nodes.map((li) => (
+        <li>
+          {li.image && <img src={li.image.url} alt={li.image.altText ?? li.title} width="64" height="64" loading="lazy" />}
+          <span>{li.title}{li.variantTitle ? ` — ${li.variantTitle}` : ''} × {li.quantity}</span>
+          <span>{fmtMoney(li.totalPrice)}</span>
+        </li>
+      ))}
+    </ul>
+
+    <dl>
+      <dt>Subtotal</dt><dd>{fmtMoney(order.subtotal)}</dd>
+      <dt>Shipping</dt><dd>{fmtMoney(order.totalShipping)}</dd>
+      <dt>Tax</dt><dd>{fmtMoney(order.totalTax)}</dd>
+      <dt>Total</dt><dd>{fmtMoney(order.totalPrice)}</dd>
+    </dl>
+
+    {order.shippingAddress && (
+      <address>{order.shippingAddress.formatted.map((l) => <>{l}<br /></>)}</address>
+    )}
+
+    <!-- Shopify's hosted order-status page: tracking, fulfilment, returns. -->
+    <p><a href={order.statusPageUrl} rel="noopener">Track this order</a></p>
+  </main>
+</BaseLayout>

@@ -1,0 +1,74 @@
+---
+import { getImageUrl } from '@/lib/assets';
+import type { BlogPost } from '@/types';
+
+interface Props {
+  post: BlogPost;
+  variant?: 'grid' | 'slider';
+}
+
+const { post, variant = 'grid' } = Astro.props;
+
+const postUrl = `/blog/${post.slug}`;
+const imageUrl = getImageUrl(post.image);
+const commentLabel =
+  post.comments === 1 ? '1 comment' : `${post.comments ?? 0} comments`;
+---
+
+{
+  variant === 'slider' ? (
+    <div class="col-xl-4 column__custom__class">
+      <div class="blog__single__wrap">
+        <div class="blog__img">
+          <a href={postUrl}>
+            <img src={imageUrl} alt={post.title} loading="lazy" />
+          </a>
+        </div>
+        <div class="blog__meta">
+          <ul>
+            <li class="blog__date">
+              <i class="far fa-calendar-alt"></i> {post.date}
+            </li>
+          </ul>
+        </div>
+        <div class="blog__title">
+          <h2>
+            <a href={postUrl} tabindex="0">{post.title}</a>
+          </h2>
+        </div>
+        <div class="blog__button">
+          <a href={postUrl} tabindex="0">Read More</a>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="blog__single__wrap">
+      <div class="blog__img">
+        <a href={postUrl}>
+          <img src={imageUrl} alt={post.title} loading="lazy" />
+        </a>
+      </div>
+      <div class="blog__meta">
+        <ul>
+          <li class="blog__date">
+            <i class="far fa-calendar-alt"></i> {post.date}
+          </li>
+          <li class="blog__commemts">
+            <a href={postUrl}>
+              <i class="fas fa-comment"></i>
+              {commentLabel}
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="blog__title">
+        <h2>
+          <a href={postUrl} tabindex="0">{post.title}</a>
+        </h2>
+      </div>
+      <div class="blog__button">
+        <a href={postUrl} tabindex="0">Read More</a>
+      </div>
+    </div>
+  )
+}

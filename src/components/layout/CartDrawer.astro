@@ -1,0 +1,93 @@
+<div class="minimalin-cart-overlay" id="cartOverlay" aria-hidden="true"></div>
+
+<aside class="minimalin-cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Shopping cart" aria-hidden="true" tabindex="-1">
+  <div class="minimalin-cart-drawer__header">
+    <h3 class="mb-0">Cart</h3>
+    <button type="button" class="minimalin-cart-drawer__close" id="cartDrawerClose" aria-label="Close cart">×</button>
+  </div>
+  <div class="minimalin-cart-drawer__body" id="cartDrawerBody">
+    <div class="minimalin-cart-empty"><span aria-hidden="true">M</span><p>Your cart is empty.</p></div>
+  </div>
+  <div class="minimalin-cart-drawer__footer" id="cartDrawerFooter" hidden>
+    <div class="minicart__subtotal d-flex justify-content-between mb-3">
+      <span>Subtotal:</span><span id="cartSubtotal">$0.00</span>
+    </div>
+    <div class="minicart__button d-flex flex-column gap-2">
+      <a href="/cart" class="default__button text-center">View Cart</a>
+      <a href="/checkout" class="default__button text-center">Checkout</a>
+    </div>
+  </div>
+</aside>
+
+<script>
+  import { formatMoney, initCart, onCartChange, removeItem, updateItem, getCartNotice } from '@/lib/cart-store';
+
+  const drawer = document.getElementById('cartDrawer');
+  const overlay = document.getElementById('cartOverlay');
+  const body = document.getElementById('cartDrawerBody');
+  const footer = document.getElementById('cartDrawerFooter');
+  const subtotal = document.getElementById('cartSubtotal');
+
+  const openCart = () => {
+    drawer?.classList.add('is-open');
+    overlay?.classList.add('is-open');
+    drawer?.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+  const closeCart = () => {
+    drawer?.classList.remove('is-open');
+    overlay?.classList.remove('is-open');
+    drawer?.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+  window.__openCart = openCart;
+
+  document.getElementById('cartDrawerClose')?.addEventListener('click', closeCart);
+  overlay?.addEventListener('click', closeCart);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeCart();
+  });
+
+  onCartChange((cart) => {
+    if (!body || !footer || !subtotal) return;
+    if (!cart || cart.lines.length === 0) {
+      body.innerHTML = '<div class="minimalin-cart-empty"><span aria-hidden="true">M</span><p>Your cart is empty.</p></div>';
+      footer.hidden = true;
+      return;
+    }
+    footer.hidden = false;
+    subtotal.textContent = formatMoney(cart.cost.subtotalAmount);
+    body.innerHTML = cart.lines.map((line) => `
+      <article class="minimalin-cart-item" data-line-id="${line.id}">
+        <div class="minimalin-cart-item__details">
+          <h4>${line.merchandise.product.title}</h4>
+          <div>${line.merchandise.title}</div>
+          <div>
+            <button type="button" class="cart-qty-minus">−</button>
+            <span>${line.quantity}</span>
+            <button type="button" class="cart-qty-plus">+</button>
+            <strong>${formatMoney(line.cost.totalAmount)}</strong>
+          </div>
+        </div>
+        <button type="button" class="cart-remove">Remove</button>
+      </article>
+    `).join('');
+    const notice = getCartNotice();
+    if (notice) body.insertAdjacentHTML('beforeend', `<p role="status">${notice}</p>`);
+  });
+
+  body?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const item = target.closest<HTMLElement>('[data-line-id]');
+    if (!item) return;
+    const lineId = item.dataset.lineId!;
+    if (target.classList.contains('cart-remove')) void removeItem(lineId);
+    if (target.classList.contains('cart-qty-minus') || target.classList.contains('cart-qty-plus')) {
+      const quantityEl = item.querySelector('span');
+      const current = Number(quantityEl?.textContent ?? 1);
+      void updateItem(lineId, target.classList.contains('cart-qty-minus') ? current - 1 : current + 1);
+    }
+  });
+
+  void initCart();
+</script>

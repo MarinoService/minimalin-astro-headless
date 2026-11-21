@@ -1,0 +1,48 @@
+---
+// OAuth callback — exchanges the authorization code for session tokens.
+export const prerender = false;
+import {
+  exchangeCode,
+  getRequestOrigin,
+  setSessionCookies,
+  C_VERIFIER, C_STATE, C_NONCE,
+} from '@/lib/customer-account';
+
+const url   = new URL(Astro.request.url);
+const code  = url.searchParams.get('code');
+const state = url.searchParams.get('state');
+const error = url.searchParams.get('error');
+
+// Abort on Shopify error or missing code.
+if (error || !code) return Astro.redirect('/account/login');
+
+const storedState    = Astro.cookies.get(C_STATE)?.value;
+const storedVerifier = Astro.cookies.get(C_VERIFIER)?.value;
+
+// CSRF / state check.
+if (!storedState || storedState !== state || !storedVerifier) {
+  return Astro.redirect('/account/login');
+}
+
+const origin      = getRequestOrigin(Astro.request);
+const redirectUri = `${origin}/account/authorize`;
+
+let tokens;
+try {
+  tokens = await exchangeCode(code, redirectUri, storedVerifier, origin);
+} catch (err) {
+  const msg = (err as Error).message;
+  console.error('[account/authorize] token exchange failed:', msg);
+  return Astro.redirect(`/account/login?error=token&reason=${encodeURIComponent(msg)}`);
+}
+
+// Clear PKCE cookies.
+[C_STATE, C_VERIFIER, C_NONCE].forEach((name) =>
+  Astro.cookies.delete(name, { path: '/' }),
+);
+
+// Session cookies (httpOnly so JS can never read the tokens).
+setSessionCookies(Astro.cookies, tokens, origin);
+
+return Astro.redirect('/account');
+---

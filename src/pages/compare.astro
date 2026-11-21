@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout
+  title="Compare Products"
+  description="Compare the products you selected side by side."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Compare Products"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Compare' },
+    ]}
+  />
+
+  <div class="shop sp_top_80 sp_bottom_80" data-reveal>
+    <div class="container">
+      <div id="compare-empty" class="text-center py-5" style="display: none;">
+        <h4 class="mb-3">No products to compare</h4>
+        <p class="text-muted mb-0">Select up to 4 products and compare them here.</p>
+      </div>
+
+      <div id="compare-items" class="table-responsive"></div>
+    </div>
+  </div>
+
+  <script is:inline>
+    function readStorageList(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderCompareList() {
+      const items = readStorageList('minimalin_compare');
+      const container = document.getElementById('compare-items');
+      const emptyState = document.getElementById('compare-empty');
+
+      if (!container) return;
+
+      if (!items.length) {
+        container.innerHTML = '';
+        if (emptyState) emptyState.style.display = 'block';
+        return;
+      }
+
+      if (emptyState) emptyState.style.display = 'none';
+
+      container.innerHTML = `
+        <table class="table table-bordered align-middle text-center compare-table">
+          <thead>
+            <tr>
+              <th scope="col" class="compare-row-label">Product</th>
+              ${items
+                .map(
+                  (item) => `
+                    <th scope="col" class="compare-product-cell">
+                      <div class="d-flex flex-column align-items-center gap-2">
+                        <img class="compare-product-image" src="${item.image || 'grid/grid__1.png'}" alt="${item.name}" />
+                        <a href="/products/${item.slug || '#'}" class="text-dark text-decoration-none fw-semibold">${item.name}</a>
+                        <span class="text-muted">$${Number(item.price || 0).toFixed(2)}</span>
+                        <button type="button" class="default__button compare-remove-button" data-remove-compare="${item.id}">Remove</button>
+                      </div>
+                    </th>
+                  `,
+                )
+                .join('')}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" class="text-start compare-row-label">Price</th>
+              ${items
+                .map((item) => `<td class="compare-product-cell">$${Number(item.price || 0).toFixed(2)}</td>`)
+                .join('')}
+            </tr>
+            <tr>
+              <th scope="row" class="text-start compare-row-label">Category</th>
+              ${items.map(() => '<td class="compare-product-cell">Featured</td>').join('')}
+            </tr>
+            <tr>
+              <th scope="row" class="text-start compare-row-label">Action</th>
+              ${items
+                .map(
+                  (item) => `
+                    <td class="compare-product-cell">
+                      <a href="/products/${item.slug || '#'}" class="default__button compare-view-button">View</a>
+                    </td>
+                  `,
+                )
+                .join('')}
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.addEventListener('click', (event) => {
+      const removeButton = event.target.closest('[data-remove-compare]');
+      if (!removeButton) return;
+
+      const removeId = removeButton.getAttribute('data-remove-compare');
+      const currentItems = readStorageList('minimalin_compare').filter((item) => item.id !== removeId);
+      localStorage.setItem('minimalin_compare', JSON.stringify(currentItems));
+      window.dispatchEvent(new CustomEvent('compare:updated', { detail: { items: currentItems } }));
+      renderCompareList();
+    });
+
+    document.addEventListener('DOMContentLoaded', renderCompareList);
+    window.addEventListener('compare:updated', renderCompareList);
+  </script>
+</BaseLayout>

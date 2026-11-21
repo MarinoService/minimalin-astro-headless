@@ -1,0 +1,20 @@
+---
+// Clears session cookies and redirects to Shopify OIDC logout endpoint.
+export const prerender = false;
+import { LOGOUT_URL, CLIENT_ID, getRequestOrigin, C_ACCESS, C_REFRESH, C_ID } from '@/lib/customer-account';
+
+const idToken = Astro.cookies.get(C_ID)?.value;
+const origin  = getRequestOrigin(Astro.request);
+
+[C_ACCESS, C_REFRESH, C_ID].forEach((name) =>
+  Astro.cookies.delete(name, { path: '/' }),
+);
+
+// Must match the Logout URI registered in the Customer Account API settings.
+const dest = new URL(LOGOUT_URL);
+dest.searchParams.set('client_id', CLIENT_ID);
+dest.searchParams.set('post_logout_redirect_uri', `${origin}/`);
+if (idToken) dest.searchParams.set('id_token_hint', idToken);
+
+return Astro.redirect(dest.toString());
+---

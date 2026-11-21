@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout
+  title="Licenses"
+  description="License information for the Minimalin Astro theme and third-party assets."
+  currentPath={currentPath}
+>
+  <PageHero
+    title="Licenses"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Licenses' },
+    ]}
+  />
+
+  <div class="sp_top_80 sp_bottom_100 page-top-gap" data-reveal>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+          <section class="sp_bottom_50">
+            <h2>Theme License</h2>
+            <p class="sp_top_20">
+              Minimalin Astro is licensed for use according to the terms in the LICENSE file included with this theme.
+              Please refer to that file for full licensing details, permitted uses, and restrictions.
+            </p>
+            <p>
+              Copyright &copy; {new Date().getFullYear()} Marino Themes. All rights reserved.
+            </p>
+          </section>
+
+          <section class="sp_bottom_50">
+            <h2>Third-Party Assets</h2>
+            <ul class="sp_top_20">
+              <li><strong>Bootstrap 5</strong> — MIT License</li>
+              <li><strong>Font Awesome 5</strong> — Self-hosted icon fonts (see Font Awesome license)</li>
+              <li><strong>jQuery 3.6</strong> — MIT License</li>
+              <li><strong>Magnific Popup</strong> — MIT License</li>
+              <li><strong>Slick Carousel</strong> — MIT License</li>
+              <li><strong>Poppins Font</strong> — SIL Open Font License</li>
+              <li><strong>Astro</strong> — MIT License</li>
+              <li><strong>Tailwind CSS</strong> — MIT License</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2>Images &amp; Demo Content</h2>
+            <p class="sp_top_20">
+              Demo images and placeholder content are for presentation purposes only and may not be redistributed
+              separately from the theme package. Replace with your own licensed assets before production use.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

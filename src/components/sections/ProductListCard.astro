@@ -1,0 +1,187 @@
+---
+import { getImageUrl } from '@/lib/assets';
+import type { Product } from '@/types';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+const primaryImage = getImageUrl(product.image);
+const secondaryImage = product.secondaryImage
+  ? getImageUrl(product.secondaryImage)
+  : primaryImage;
+const productUrl = `/products/${product.slug}`;
+
+const swatchColorMap: Record<string, string> = {
+  red: '#d53b3b',
+  green: '#329a63',
+  blue: '#3d7ec5',
+  black: '#1f2226',
+  gray: '#7a7a7a',
+  silver: '#c7c7c7',
+  gold: '#c89b47',
+  navy: '#2c4c7a',
+  white: '#f3f3f3',
+};
+const getVariantImage = (color: string) => {
+  const image = product.colorImages?.[color];
+  return image ? getImageUrl(image) : undefined;
+};
+const defaultVariant = [product.sizes?.[0], product.colors?.[0]].filter(Boolean).join(' / ') || undefined;
+const defaultVariantImage = getVariantImage(product.colors?.[0] ?? '') ?? primaryImage;
+const productCardId = product.id;
+---
+
+<div class="grid__wraper grid__list__wraper" data-product-card-id={productCardId}>
+  <div class="grid__wraper__img__list__swatch">
+    <div class="grid__wraper__img grid__wraper__img__list">
+      <div class="grid__wraper__img__inner">
+        <a href={productUrl}>
+          <img class="primary__image" src={primaryImage} alt={product.name} loading="lazy" />
+          <img class="secondary__image" src={secondaryImage} alt={product.name} loading="lazy" />
+        </a>
+      </div>
+
+      {
+        (product.badge || product.salePercent) && (
+          <div class="grid__wraper__badge">
+            {product.badge === 'new' && <span class="new__badge">New</span>}
+            {product.salePercent && <span class="sale__badge">-{product.salePercent}%</span>}
+          </div>
+        )
+      }
+
+      {
+        product.countdown && (
+          <div class="grid__wraper__countdown" data-countdown={product.countdown}>
+            <!-- countdown placeholder (styles exist in CSS) -->
+          </div>
+        )
+      }
+
+    </div>
+
+    {
+      product.colors && product.colors.length > 0 && (
+        <div class="grid__wraper__color">
+          <ul class="color-categories grid-color-swatch color__img__parent d-flex justify-content-center">
+            {product.colors.slice(0, 4).map((color) => {
+              const colorTitle = color.charAt(0).toUpperCase() + color.slice(1);
+              const swatchImage = getVariantImage(color);
+              const swatchColor = swatchColorMap[color] ?? '#d9d9d9';
+
+              return (
+                <li class={`${color} color_img_variant ${swatchImage ? 'image-swatch' : 'color-swatch'}`}>
+                  <button
+                    type="button"
+                    class="swatch-button"
+                    data-swatch-image={swatchImage}
+                    aria-label={colorTitle}
+                    title={colorTitle}
+                    style={`background-color: ${swatchColor};${swatchImage ? ` background-image: url("${swatchImage}");` : ''}`}
+                  ></button>
+                </li>
+              );
+            })}
+            {product.colors.length > 4 && (
+              <li class="vaiant-plus-one">
+                <a href={productUrl} tabindex="0">
+                  <span>+{product.colors.length - 4}</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="grid__wraper__info grid__wraper__info__list text-start">
+    <h3 class="grid__wraper__tittle">
+      <a href={productUrl} tabindex="0">{product.name}</a>
+    </h3>
+    <div class="grid__wraper__price">
+      {product.compareAtPrice && <del>${product.compareAtPrice.toFixed(2)}</del>}
+      <span>${product.price.toFixed(2)}</span>
+    </div>
+
+    {product.description && (
+      <div class="gird__list__description">
+        <p>{product.description}</p>
+      </div>
+    )}
+
+    <div class="grid__wraper__icon grid__wraper__icon__list">                                
+      <ul>
+        <li>
+          <button
+            type="button"
+            class="quick-view-trigger"
+            data-product-id={product.id}
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Quick View"
+            aria-label={`Quick view ${product.name}`}
+          >
+            <i class="far fa-eye"></i>
+          </button>
+        </li>
+        <li>
+          <form
+            class="add-to-cart-form d-inline"
+            method="post"
+            action="#"
+            data-product-id={product.id}
+            data-product-slug={product.slug}
+            data-product-name={product.name}
+            data-product-price={product.price}
+            data-product-image={defaultVariantImage}
+            data-product-variant={defaultVariant}
+          >
+            <button type="submit" class="add-to-cart-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="Add To Cart" aria-label={`Add ${product.name} to cart`}>
+              <i class="fas fa-shopping-cart"></i>
+            </button>
+          </form>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="wishlist-toggle"
+            data-product-id={product.id}
+            data-product-slug={product.slug}
+            data-product-name={product.name}
+            data-product-price={product.price}
+            data-product-image={getImageUrl(product.image)}
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Add To Wishlist"
+            aria-label={`Add ${product.name} to wishlist`}
+            aria-pressed="false"
+          >
+            <i class="far fa-heart"></i>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="compare-toggle"
+            data-product-id={product.id}
+            data-product-slug={product.slug}
+            data-product-name={product.name}
+            data-product-price={product.price}
+            data-product-image={getImageUrl(product.image)}
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Add To Compare"
+            aria-label={`Add ${product.name} to compare`}
+            aria-pressed="false"
+          >
+            <i class="fas fa-exchange-alt"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

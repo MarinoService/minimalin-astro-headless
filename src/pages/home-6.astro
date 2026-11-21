@@ -1,0 +1,218 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogCard from '@/components/sections/BlogCard.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { blogPosts } from '@/data/blog';
+import { products as localProducts } from '@/data/products';
+import { getProducts, isShopifyConfigured } from '@/lib/shopify';
+import { toThemeProductCard } from '@/lib/theme-adapter';
+import { testimonials } from '@/data/testimonials';
+import { getImageUrl } from '@/lib/assets';
+import type { Product } from '@/types';
+
+const currentPath = Astro.url.pathname;
+const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
+const heroSlides = [
+  { image: 'herobanner/main_herobanner__12.png', eyebrow: 'Exclusive', title: 'T Shirt Design' },
+  { image: 'herobanner/main_herobanner__13.png', eyebrow: 'Limited Time', title: 'Special Collection' },
+  { image: 'herobanner/main_herobanner__14.png', eyebrow: 'Exclusive', title: 'Summer Collection' },
+];
+const collections = [
+  { title: 'Men', image: 'collection/collection__14.png' },
+  { title: 'Women', image: 'collection/collection__15.png' },
+  { title: 'Kids', image: 'collection/collection__16.png' },
+  { title: 'Baby', image: 'collection/collection__17.png' },
+  { title: 'Cap', image: 'collection/collection__18.png' },
+  { title: 'Shoe', image: 'collection/collection__3.png' },
+];
+const productNames = [
+  'Men Formal T-shirt',
+  'Casual Cotton Tee',
+  'Classic Crewneck T-shirt',
+  'Everyday Graphic Tee',
+  'Essential Summer Shirt',
+  'Relaxed Fit T-shirt',
+  'Premium Cotton Polo',
+  'Weekend Casual Tee',
+];
+const createProducts = (start: number, count = 8): Product[] =>
+  products.slice(0, count).map((product, index) => ({
+    ...product,
+    name: productNames[index % productNames.length],
+    image: `grid/grid__${start + index * 2}.png`,
+    secondaryImage: `grid/grid__${start + index * 2 + 1}.png`,
+    compareAtPrice: 72,
+    price: 47,
+    salePercent: 15,
+  }));
+const featuredProducts = createProducts(37, 8);
+const offers = [
+  { image: 'banner/banner__12.png', products: createProducts(13, 3), label: 'New Season' },
+  { image: 'banner/banner__16.png', products: createProducts(41, 3), label: 'For Little Ones' },
+  { image: 'banner/banner__15.png', products: createProducts(37, 3), label: 'Popular Picks' },
+];
+const benefits = [
+  { icon: 'feature/feature__1.svg', title: 'Free Shipping', text: 'On orders over $99.' },
+  { icon: 'feature/feature__2.svg', title: 'Money Back', text: 'Money back in 15 days.' },
+  { icon: 'feature/feature__3.svg', title: 'Secure Checkout', text: '100% Payment Secure.' },
+  { icon: 'feature/feature__4.svg', title: 'Online Support', text: 'Ensure the product quality.' },
+];
+const latestPosts = blogPosts.slice(0, 6);
+const brandImages = Array.from({ length: 9 }, (_, index) => `brand/brand-logo-${index + 1}.png`);
+---
+
+<BaseLayout
+  title="Home 6 | Minimalin"
+  description="Discover everyday T-shirts and casual clothing for the whole family at Minimalin."
+  currentPath={currentPath}
+  headerVariant="layout6"
+>
+  <main class="home-6-page">
+    <section class="herobanner herobanner__3" aria-label="Featured T-shirt collections">
+      <div class="herobannerarea__slider slider__default__arrow herobanner__arrow slider__default__dot herobanner__dot">
+        {heroSlides.map((slide) => (
+          <div class="herobannerarea__slider__single position-relative">
+            <div class="herobannerarea__slider__image">
+              <img class="img-fluid" src={getImageUrl(slide.image)} alt={`${slide.title} T-shirt collection`} />
+            </div>
+            <div class="herobanner__inner__3">
+              <div class="herobanner__text__wraper ltn__slide-animation">
+                <h4 class="herobanner__small__title herobanner__small__title__6">{slide.eyebrow}</h4>
+                <h1 class="herobanner__title animated"><strong>{slide.title}</strong></h1>
+                <div class="herobanner__text animated"><p>T-Shirts are loved for their simplicity.</p></div>
+                <div class="herobanner__button animated"><a href="/products" class="default__button">Shop Now</a></div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="collection__2 sp_bottom_50 sp_top_80" aria-label="Shop by collection">
+      <div class="container">
+        <div class="row grid__responsive collections__slider__active__5 row__custom__class slider__default__arrow">
+          {collections.map((collection) => (
+            <div class="col-xl-4 column__custom__class">
+              <div class="collection__single__2">
+                <div class="collection__img__2"><img src={getImageUrl(collection.image)} alt={`${collection.title} collection`} loading="lazy" /></div>
+                <div class="collection__text__2"><h5><a href="/products">{collection.title}</a></h5></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="feture__section sp_bottom_80" aria-labelledby="home-6-featured">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center">
+          <h2 id="home-6-featured"><strong>Featured Collection</strong></h2>
+          <p>Find your product from this collection</p>
+        </div></div></div>
+        <div class="row grid__responsive row__custom__class feature__slider__active slider__default__arrow">
+          {featuredProducts.map((product) => <div class="col-xl-3 column__custom__class"><ProductCard product={product} /></div>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="cowndown__banner home6-countdown" aria-label="Special offer">
+      <div class="container"><div class="row align-items-center">
+        <div class="col-xl-6 col-lg-6 col-md-12">
+          <div class="cowndown__banner__inner">
+            <div class="cowndown__banner__title"><h2><strong>Best Offer - Up to <span>50%</span></strong></h2></div>
+            <p>Explore our latest New Arrivals &amp; unlock discounts of up to 50% off!</p>
+            <div class="cowndown__banner__cowndown">
+              <div class="count"><p>28</p><span>Days</span></div><div class="count"><p>20</p><span>Hours</span></div>
+              <div class="count"><p>28</p><span>Min</span></div><div class="count"><p>28</p><span>Sec</span></div>
+            </div>
+            <div class="cowndown__banner__button"><a class="default__button" href="/products">Shop Now</a></div>
+          </div>
+        </div>
+        <div class="col-xl-6 col-lg-6 col-md-12"><div class="cowndown__banner__img">
+          <img src={getImageUrl('banner/coundown__5.png')} alt="Featured T-shirt offer" loading="lazy" />
+        </div></div>
+      </div></div>
+    </section>
+
+    {offers.slice(0, 1).map((offer) => (
+      <section class="banner__6 sp_top_80 sp_bottom_60 home6-product-banner" aria-label={`${offer.label} T-shirts`}>
+        <div class="container"><div class="row">
+          <div class="col-xl-3 col-lg-3 col-md-12"><div class="banner__6__img"><a href="/products">
+            <img src={getImageUrl(offer.image)} alt={offer.label} loading="lazy" />
+          </a></div></div>
+          <div class="col-xl-9 col-lg-9 col-md-12"><div class="row grid__responsive">
+            {offer.products.map((product) => <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6"><ProductCard product={product} /></div>)}
+          </div></div>
+        </div></div>
+      </section>
+    ))}
+
+    <section class="small__banner__6 home6-wide-banner" aria-label="Explore the collection">
+      <div class="container"><div class="row"><div class="col-xl-12"><div class="small__banner__6__img">
+        <a href="/products"><img src={getImageUrl('banner/banner__14.png')} alt="Explore the latest collection" loading="lazy" /></a>
+      </div></div></div></div>
+    </section>
+
+    <section class="banner__6 sp_top_80 sp_bottom_60 home6-product-banner" aria-label="Popular T-shirts">
+      <div class="container"><div class="row">
+        <div class="col-xl-3 col-lg-3 col-md-12"><div class="banner__6__img"><a href="/products">
+          <img src={getImageUrl(offers[2].image)} alt={offers[2].label} loading="lazy" />
+        </a></div></div>
+        <div class="col-xl-9 col-lg-9 col-md-12"><div class="row grid__responsive">
+          {offers[2].products.map((product) => <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6"><ProductCard product={product} /></div>)}
+        </div></div>
+      </div></div>
+    </section>
+
+    <section class="testimonial testimonial__2 sp_bottom_100 sp_top_80 home6-testimonials" aria-label="Customer testimonials">
+      <div class="container">
+        <div class="row testimonial__slider__active slider__default__arrow slider__default__dot">
+          {testimonials.slice(0, 3).map((testimonial) => (
+            <div class="col-xl-12"><figure class="testimonial__inner text-center">
+              <div class="testimonial__img"><i class="fa fa-quote-right" aria-hidden="true"></i></div>
+              <figcaption class="testimonial__info"><p>{testimonial.quote}</p><h4>{testimonial.author}</h4></figcaption>
+            </figure></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="banner__6 sp_top_80 home6-product-banner home6-kids-banner" aria-label={`${offers[1].label} T-shirts`}>
+      <div class="container"><div class="row">
+        <div class="col-xl-3 col-lg-3 col-md-12"><div class="banner__6__img"><a href="/products">
+          <img src={getImageUrl(offers[1].image)} alt={offers[1].label} loading="lazy" />
+        </a></div></div>
+        <div class="col-xl-9 col-lg-9 col-md-12"><div class="row grid__responsive">
+          {offers[1].products.map((product) => <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6"><ProductCard product={product} /></div>)}
+        </div></div>
+      </div></div>
+    </section>
+
+    <section class="feature__2 feature__3 sp_top_80 home6-benefits" aria-label="Shopping benefits">
+      <div class="container"><div class="row"><div class="col-xl-12"><div class="feature__border">
+        {benefits.map((benefit) => <div class="feature__2__single feature__3__single">
+          <div class="feature__2__icon"><img src={getImageUrl(benefit.icon)} alt="" loading="lazy" /></div>
+          <div class="feature__2__text"><h4>{benefit.title}</h4><p>{benefit.text}</p></div>
+        </div>)}
+      </div></div></div></div>
+    </section>
+
+    <section class="blog sp_top_80 home6-blog" aria-labelledby="home-6-blog">
+      <div class="container">
+        <div class="row"><div class="col-xl-12"><div class="section__title text-center"><h2 id="home-6-blog">Latest Blog</h2></div></div></div>
+        <div class="row row__custom__class blog__slider__active slider__default__arrow">
+          {latestPosts.map((post) => <BlogCard post={post} variant="slider" />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="brand sp_bottom_80 sp_top_50" aria-label="Featured brands">
+      <div class="container"><div class="brand__wraper brand__slider__active">
+        {brandImages.map((image) => <div class="brand__single"><div class="brand__img">
+          <img src={getImageUrl(image)} alt="Featured brand" loading="lazy" />
+        </div></div>)}
+      </div></div>
+    </section>
+  </main>
+</BaseLayout>

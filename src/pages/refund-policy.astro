@@ -1,0 +1,32 @@
+---
+import PolicyPage from '@/components/ui/PolicyPage.astro';
+
+const sections = [
+  {
+    title: 'Return eligibility',
+    paragraphs: [
+      'Return eligibility, any applicable time window, and item-specific conditions are shown with the product or order details. These conditions may vary by item and do not limit rights that apply under local consumer law.',
+    ],
+  },
+  {
+    title: 'Requesting a return',
+    paragraphs: [
+      'Before sending an item back, contact us with your order number and the reason for the return. We will provide the appropriate next steps and return instructions.',
+      'If your order arrives damaged or incorrect, contact us promptly and include your order number and a description of the issue so we can help.',
+    ],
+  },
+  {
+    title: 'Refunds',
+    paragraphs: [
+      'Once a return or refund request is reviewed and approved, the refund is sent to the original payment method unless another method is required by law. The time it takes to appear in your account can depend on your payment provider or bank.',
+    ],
+  },
+];
+---
+
+<PolicyPage
+  title="Refund Policy"
+  description="Review Minimalin return and refund information and learn how to request help with an order."
+  introduction="We want you to feel confident about your purchase. Review the item and order details for the return conditions that apply, and contact us before sending anything back."
+  sections={sections}
+/>

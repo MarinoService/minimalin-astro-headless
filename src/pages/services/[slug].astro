@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import { services } from '@/data/services';
+import { getImageUrl } from '@/lib/assets';
+import type { Service } from '@/types';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const currentPath = Astro.url.pathname;
+const otherServices = services.filter((s) => s.slug !== service.slug).slice(0, 3);
+---
+
+<BaseLayout
+  title={service.title}
+  description={service.excerpt}
+  currentPath={currentPath}
+>
+  <PageHero
+    title={service.title}
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Services', href: '/services' },
+      { label: service.title },
+    ]}
+  />
+
+  <div class="blog sp_bottom_80 sp_top_40 page-top-gap" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="ltn__page-details-inner ltn__blog-details-inner">
+            <img class="img-fluid" src={getImageUrl(service.image)} alt={service.title} />
+          </div>
+          <h1 class="ltn__blog-title sp_top_30">{service.title}</h1>
+          <p class="sp_top_20">{service.excerpt}</p>
+          <div class="sp_top_20" set:html={service.content} />
+
+          {
+            otherServices.length > 0 && (
+              <div class="sp_top_50">
+                <h3>More Services</h3>
+                <div class="row sp_top_20">
+                  {
+                    otherServices.map((item) => (
+                      <div class="col-xl-4 col-md-6">
+                        <div class="service__single">
+                          <div class="service__img">
+                            <img src={getImageUrl(item.image)} alt={item.title} />
+                          </div>
+                          <div class="service__text">
+                            <h3><a href={`/services/${item.slug}`}>{item.title}</a></h3>
+                            <a href={`/services/${item.slug}`} class="service__button">Learn More</a>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

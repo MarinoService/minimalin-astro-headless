@@ -1,0 +1,110 @@
+---
+// /account — profile + order history from the Customer Account API.
+// The logic is lifted from Glowvi; the markup is deliberately plain.
+// ADAPT: wrap in the project's own layout / header / footer and restyle.
+export const prerender = false;
+import BaseLayout from '@/layouts/BaseLayout.astro'; // ADAPT: the project's layout
+import {
+  gqlCustomer,
+  getAccessToken,
+  getRequestOrigin,
+  CustomerApiError,
+} from '@/lib/customer-account';
+
+const accessToken = await getAccessToken(Astro.cookies, Astro.request);
+if (!accessToken) return Astro.redirect('/account/login');
+
+interface Money { amount: string; currencyCode: string }
+interface Order {
+  id: string;
+  name: string;
+  processedAt: string;
+  financialStatus: string | null;
+  totalPrice: Money | null;
+}
+interface CustomerData {
+  customer: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    emailAddress: { emailAddress: string } | null;
+    orders: { nodes: Order[] };
+  } | null;
+}
+
+let customer: CustomerData['customer'] = null;
+
+try {
+  // The endpoint validates Origin against the registered JavaScript origin — must be sent or it 403s.
+  const data = await gqlCustomer<CustomerData>(accessToken, getRequestOrigin(Astro.request), `
+    query CustomerDashboard($first: Int!) {
+      customer {
+        id
+        firstName
+        lastName
+        emailAddress { emailAddress }
+        orders(first: $first, sortKey: PROCESSED_AT, reverse: true) {
+          nodes {
+            id
+            name
+            processedAt
+            financialStatus
+            totalPrice { amount currencyCode }
+          }
+        }
+      }
+    }
+  `, { first: 20 });
+  customer = data.customer;
+} catch (err) {
+  console.error('[account] Customer API error:', (err as Error).message);
+  if (err instanceof CustomerApiError && err.status === 401) {
+    return Astro.redirect('/account/login');
+  }
+}
+
+// ADAPT: locale.
+const fmtDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(iso));
+const fmtMoney = (m: Money | null) =>
+  m ? new Intl.NumberFormat('en-US', { style: 'currency', currency: m.currencyCode }).format(Number(m.amount)) : '—';
+
+// Order ids are gids (gid://shopify/Order/123). Only the numeric tail goes in the URL.
+const orderPath = (gid: string) => `/account/orders/${gid.split('/').pop()}`;
+
+const fullName = [customer?.firstName, customer?.lastName].filter(Boolean).join(' ');
+---
+
+<BaseLayout title="My account" description="Your profile and order history.">
+  <main class="account">
+    {customer ? (
+      <header>
+        <h1>Hello, {fullName || customer.emailAddress?.emailAddress || 'there'}</h1>
+        <p>{customer.emailAddress?.emailAddress} · <a href="/account/logout">Sign out</a></p>
+      </header>
+    ) : (
+      <h1>My account</h1>
+    )}
+
+    <h2>Order history</h2>
+    {!customer ? (
+      <p>We couldn't load your orders right now. Please refresh the page.</p>
+    ) : customer.orders.nodes.length === 0 ? (
+      <p>You haven't placed any orders yet. <a href="/products">Start shopping</a></p>
+    ) : (
+      <table>
+        <thead><tr><th>Order</th><th>Date</th><th>Payment</th><th>Total</th></tr></thead>
+        <tbody>
+          {customer.orders.nodes.map((o) => (
+            <tr>
+              <td><a href={orderPath(o.id)}>{o.name}</a></td>
+              <td>{fmtDate(o.processedAt)}</td>
+              <td>{o.financialStatus ?? '—'}</td>
+              <td>{fmtMoney(o.totalPrice)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </main>
+</BaseLayout>

@@ -1,0 +1,212 @@
+---
+---
+
+<dialog class="product-quick-view" aria-labelledby="quick-view-title">
+  <div class="product-quick-view__panel">
+    <button class="product-quick-view__close" type="button" aria-label="Close quick view">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="m18 6-12 12M6 6l12 12"></path>
+      </svg>
+    </button>
+    <div class="product-quick-view__layout">
+      <div class="product-quick-view__image-wrap">
+        <img class="product-quick-view__image" src="" alt="" />
+      </div>
+      <div class="product-quick-view__details">
+        <p class="product-quick-view__category" hidden></p>
+        <h2 id="quick-view-title"></h2>
+        <div class="product-quick-view__price">
+          <span class="product-quick-view__current-price"></span>
+          <del class="product-quick-view__compare-price" hidden></del>
+        </div>
+        <p class="product-quick-view__description"></p>
+        <dl class="product-quick-view__metadata">
+          <div class="product-quick-view__vendor-row" hidden>
+            <dt>Brand</dt>
+            <dd class="product-quick-view__vendor"></dd>
+          </div>
+          <div class="product-quick-view__sku-row" hidden>
+            <dt>SKU</dt>
+            <dd class="product-quick-view__sku"></dd>
+          </div>
+          <div class="product-quick-view__stock-row" hidden>
+            <dt>Availability</dt>
+            <dd class="product-quick-view__stock"></dd>
+          </div>
+        </dl>
+        <div class="product-quick-view__options">
+          <div class="product-quick-view__color-group" hidden>
+            <span class="product-quick-view__option-label">Color</span>
+            <div class="product-quick-view__color-options" role="group" aria-label="Choose a color"></div>
+          </div>
+          <div class="product-quick-view__size-group" hidden>
+            <span class="product-quick-view__option-label">Size</span>
+            <div class="product-quick-view__size-options" role="group" aria-label="Choose a size"></div>
+          </div>
+        </div>
+        <div class="product-quick-view__actions">
+          <button class="default__button product-quick-view__add" type="button">Add to cart</button>
+          <a class="product-quick-view__details-link" href="/">View full details</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { products } from '@/data/products';
+  import { addToCart } from '@/lib/cart';
+  import { getImageUrl } from '@/lib/assets';
+
+  const dialog = document.querySelector<HTMLDialogElement>('.product-quick-view');
+  const closeButton = dialog?.querySelector<HTMLButtonElement>('.product-quick-view__close');
+  const addButton = dialog?.querySelector<HTMLButtonElement>('.product-quick-view__add');
+  const productById = new Map(products.map((product) => [product.id, product]));
+  const swatchColorMap: Record<string, string> = {
+    red: '#d53b3b',
+    green: '#329a63',
+    blue: '#3d7ec5',
+    black: '#1f2226',
+    gray: '#7a7a7a',
+    silver: '#c7c7c7',
+    gold: '#c89b47',
+    navy: '#2c4c7a',
+    white: '#f3f3f3',
+  };
+  let activeTrigger: HTMLButtonElement | null = null;
+  let selectedColor: string | undefined;
+  let selectedSize: string | undefined;
+
+  const setOptionalText = (selector: string, value: string | undefined) => {
+    const element = dialog?.querySelector<HTMLElement>(selector);
+    if (!element) return;
+    element.textContent = value ?? '';
+    element.hidden = !value;
+  };
+
+  const renderOptions = (product: (typeof products)[number]) => {
+    if (!dialog) return;
+    const colorGroup = dialog.querySelector<HTMLElement>('.product-quick-view__color-group');
+    const colorOptions = dialog.querySelector<HTMLElement>('.product-quick-view__color-options');
+    const sizeGroup = dialog.querySelector<HTMLElement>('.product-quick-view__size-group');
+    const sizeOptions = dialog.querySelector<HTMLElement>('.product-quick-view__size-options');
+    const image = dialog.querySelector<HTMLImageElement>('.product-quick-view__image');
+    if (!colorGroup || !colorOptions || !sizeGroup || !sizeOptions || !image) return;
+
+    selectedColor = product.colors?.[0];
+    selectedSize = product.sizes?.[0];
+    colorOptions.replaceChildren();
+    sizeOptions.replaceChildren();
+    colorGroup.hidden = !product.colors?.length;
+    sizeGroup.hidden = !product.sizes?.length;
+
+    product.colors?.forEach((color) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'product-quick-view__color-option';
+      button.dataset.value = color;
+      button.setAttribute('aria-label', color);
+      button.setAttribute('aria-pressed', String(color === selectedColor));
+      button.title = color;
+      button.style.backgroundColor = swatchColorMap[color.toLowerCase()] ?? color;
+      if (color === selectedColor) button.classList.add('is-selected');
+      button.addEventListener('click', () => {
+        selectedColor = color;
+        colorOptions.querySelectorAll<HTMLButtonElement>('.product-quick-view__color-option').forEach((option) => {
+          const isSelected = option === button;
+          option.classList.toggle('is-selected', isSelected);
+          option.setAttribute('aria-pressed', String(isSelected));
+        });
+        const variantImage = product.colorImages?.[color];
+        image.src = getImageUrl(variantImage ?? product.image);
+      });
+      colorOptions.append(button);
+    });
+
+    product.sizes?.forEach((size) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'product-quick-view__size-option';
+      button.dataset.value = size;
+      button.textContent = size;
+      button.setAttribute('aria-pressed', String(size === selectedSize));
+      if (size === selectedSize) button.classList.add('is-selected');
+      button.addEventListener('click', () => {
+        selectedSize = size;
+        sizeOptions.querySelectorAll<HTMLButtonElement>('.product-quick-view__size-option').forEach((option) => {
+          const isSelected = option === button;
+          option.classList.toggle('is-selected', isSelected);
+          option.setAttribute('aria-pressed', String(isSelected));
+        });
+      });
+      sizeOptions.append(button);
+    });
+  };
+
+  const showQuickView = (trigger: HTMLButtonElement) => {
+    const product = productById.get(trigger.dataset.productId ?? '');
+    if (!dialog || !product) return;
+
+    activeTrigger = trigger;
+    const image = dialog.querySelector<HTMLImageElement>('.product-quick-view__image');
+    const title = dialog.querySelector<HTMLElement>('#quick-view-title');
+    const price = dialog.querySelector<HTMLElement>('.product-quick-view__current-price');
+    const comparePrice = dialog.querySelector<HTMLElement>('.product-quick-view__compare-price');
+    const description = dialog.querySelector<HTMLElement>('.product-quick-view__description');
+    const detailsLink = dialog.querySelector<HTMLAnchorElement>('.product-quick-view__details-link');
+
+    if (!image || !title || !price || !comparePrice || !description || !detailsLink) return;
+
+    image.src = getImageUrl(product.image);
+    image.alt = product.name;
+    title.textContent = product.name;
+    price.textContent = `$${product.price.toFixed(2)}`;
+    comparePrice.textContent = product.compareAtPrice ? `$${product.compareAtPrice.toFixed(2)}` : '';
+    comparePrice.hidden = !product.compareAtPrice;
+    description.textContent = product.description ?? '';
+    description.hidden = !product.description;
+    detailsLink.href = `/products/${product.slug}`;
+
+    setOptionalText('.product-quick-view__category', product.category);
+    const vendorRow = dialog.querySelector<HTMLElement>('.product-quick-view__vendor-row');
+    const skuRow = dialog.querySelector<HTMLElement>('.product-quick-view__sku-row');
+    const stockRow = dialog.querySelector<HTMLElement>('.product-quick-view__stock-row');
+    if (vendorRow) vendorRow.hidden = !product.vendor;
+    if (skuRow) skuRow.hidden = !product.sku;
+    if (stockRow) stockRow.hidden = product.inStock === undefined;
+    setOptionalText('.product-quick-view__vendor', product.vendor);
+    setOptionalText('.product-quick-view__sku', product.sku);
+    setOptionalText('.product-quick-view__stock', product.inStock === undefined ? undefined : `${product.inStock} in stock`);
+    renderOptions(product);
+
+    if (dialog.open) dialog.close();
+    dialog.showModal();
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.quick-view-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => showQuickView(trigger));
+  });
+
+  closeButton?.addEventListener('click', () => dialog?.close());
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.addEventListener('close', () => {
+    activeTrigger?.focus();
+    activeTrigger = null;
+  });
+
+  addButton?.addEventListener('click', () => {
+    const product = activeTrigger ? productById.get(activeTrigger.dataset.productId ?? '') : undefined;
+    if (!product) return;
+
+    addToCart({
+      slug: product.slug,
+      variantId: [selectedSize, selectedColor].filter(Boolean).join(' / ') || undefined,
+    }, 1);
+    dialog?.close();
+    window.__minimalinOpenCart?.();
+  });
+</script>

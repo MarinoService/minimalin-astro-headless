@@ -1,0 +1,171 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import ProductCard from '@/components/sections/ProductCard.astro';
+import { products as localProducts } from '@/data/products';
+import { getImageUrl } from '@/lib/assets';
+import { getProduct, getProductRecommendations, getProducts, isShopifyConfigured } from '@/lib/shopify';
+import type { Product as ShopifyProduct } from '@/lib/shopify';
+import { toThemeProduct, toThemeProductCard } from '@/lib/theme-adapter';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  if (!isShopifyConfigured) {
+    return localProducts.map((product) => ({
+      params: { slug: product.slug },
+      props: { localProduct: product, shopifyProduct: null },
+    }));
+  }
+
+  const page = await getProducts({ pageSize: 250 });
+  return page.items.map((product) => ({
+    params: { slug: product.handle },
+    props: { localProduct: null, shopifyProduct: null, handle: product.handle },
+  }));
+}
+
+interface Props {
+  localProduct?: (typeof localProducts)[number];
+  shopifyProduct?: ShopifyProduct | null;
+  handle?: string;
+}
+
+const { localProduct, handle } = Astro.props;
+const shopifyProduct = isShopifyConfigured && handle
+  ? await getProduct(handle)
+  : null;
+const product = shopifyProduct
+  ? toThemeProduct(shopifyProduct)
+  : localProduct!;
+const gallery = product.gallery?.length ? product.gallery : [product.image];
+const variants = shopifyProduct?.variants.map((variant) => ({
+  id: variant.id,
+  title: variant.title,
+  availableForSale: variant.availableForSale,
+  selectedOptions: variant.selectedOptions,
+})) ?? [];
+const recommendations = shopifyProduct
+  ? (await getProductRecommendations(shopifyProduct.id, 4)).map(toThemeProductCard)
+  : localProducts.filter((item) => item.slug !== product.slug).slice(0, 4);
+---
+
+<BaseLayout title={product.name} description={product.description ?? `Shop ${product.name}`} currentPath={Astro.url.pathname}>
+  <PageHero title={product.name} breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/products' }, { label: product.name }]} />
+  <div class="single__product page-top-gap sp_bottom_80" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-6 col-lg-6 col-md-12">
+          <div class="featurearea__details__img">
+            <div class="featurearea__big__img">
+              {gallery.map((image) => (
+                <div class="featurearea__single__big__img">
+                  <img src={getImageUrl(image)} alt={product.name} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-6 col-lg-6 col-md-12">
+          <div class="single__product__wrap">
+            <div class="single__product__heding"><h2>{product.name}</h2></div>
+            <div class="single__product__price">
+              <span>${product.price.toFixed(2)}</span>
+              {product.compareAtPrice && <del>${product.compareAtPrice.toFixed(2)}</del>}
+            </div>
+            {product.description && <div class="single__product__description"><p>{product.description}</p></div>}
+            {product.sizes && product.sizes.length > 0 && (
+              <div class="single__product__swatch single__product__size">
+                <span class="header">Size:</span>
+                <ul>{product.sizes.map((size) => (
+                  <li><button type="button" class="variant-option size-option" data-value={size}>{size}</button></li>
+                ))}</ul>
+              </div>
+            )}
+            {product.colors && product.colors.length > 0 && (
+              <div class="single__product__swatch d-flex flex-wrap align-items-center">
+                <span class="header">Color:</span>
+                {product.colors.map((color) => (
+                  <button type="button" class="variant-option" data-value={color} aria-label={color}>{color}</button>
+                ))}
+              </div>
+            )}
+            <form id="add-to-cart-form" class="single__product__quantity">
+              <div class="qty-container">
+                <button class="qty-btn-minus btn-qty" type="button">-</button>
+                <input type="number" name="qty" value="1" min="1" step="1" id="product-qty" />
+                <button class="qty-btn-plus btn-qty" type="button">+</button>
+              </div>
+              <button type="submit" class="default__button"><i class="fas fa-shopping-cart"></i> Add to cart</button>
+              <button id="buy-now" class="default__button black__button" type="button">Buy it now</button>
+            </form>
+            <p id="product-action-status" role="status" aria-live="polite" hidden></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {recommendations.length > 0 && (
+    <div class="container sp_bottom_80">
+      <h3>Related products</h3>
+      <div class="row">
+        {recommendations.map((related) => (
+          <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
+            <ProductCard product={related} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+</BaseLayout>
+
+<script define:vars={{ variants }}>
+  import { addItem, buyNow, getCartNotice } from '@/lib/cart-store';
+  {
+    const form = document.getElementById('add-to-cart-form');
+    const buyNowButton = document.getElementById('buy-now');
+    const quantityInput = document.getElementById('product-qty');
+    const status = document.getElementById('product-action-status');
+
+    const getVariantId = () => {
+      if (variants.length === 1) return variants[0].id;
+      const selected = [...document.querySelectorAll('.variant-option[aria-pressed="true"], .variant-option.selected')]
+        .map((element) => element.getAttribute('data-value'))
+        .filter(Boolean);
+      const match = variants.find((variant) => {
+        const tokens = variant.selectedOptions.map((option) => option.value);
+        return selected.every((value) => tokens.includes(value));
+      });
+      return match?.id ?? variants.find((variant) => variant.availableForSale)?.id;
+    };
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const variantId = getVariantId();
+      if (!variantId) {
+        if (status) { status.hidden = false; status.textContent = 'This product variant is unavailable.'; }
+        return;
+      }
+      const quantity = Math.max(1, Number(quantityInput?.value || 1));
+      await addItem(variantId, quantity);
+      if (status) {
+        status.hidden = false;
+        status.textContent = getCartNotice() || 'Added to cart.';
+      }
+    });
+
+    buyNowButton?.addEventListener('click', () => {
+      const variantId = getVariantId();
+      if (variantId) void buyNow(variantId, Math.max(1, Number(quantityInput?.value || 1)));
+    });
+
+    document.querySelectorAll('.variant-option').forEach((button) => {
+      button.addEventListener('click', () => {
+        const group = button.closest('.single__product__swatch');
+        group?.querySelectorAll('.variant-option').forEach((item) => item.classList.remove('selected'));
+        button.classList.add('selected');
+      });
+    });
+  }
+</script>

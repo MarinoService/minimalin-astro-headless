@@ -1,0 +1,198 @@
+// ============================================================
+//  Transforms — flatten Shopify edges/node envelopes into the
+//  clean domain shapes defined in types.ts.
+// ============================================================
+import type {
+  Article,
+  ArticleCard,
+  Cart,
+  CartLine,
+  Collection,
+  PageInfo,
+  Paginated,
+  Product,
+  ProductCard,
+  ProductVariant,
+} from './types';
+
+interface Edge<T> {
+  cursor?: string;
+  node: T;
+}
+interface Connection<T> {
+  edges?: Edge<T>[];
+  pageInfo?: PageInfo;
+}
+
+/** Pull the node list out of a Relay-style connection. */
+export function nodes<T>(connection?: Connection<T> | null): T[] {
+  return connection?.edges?.map((e) => e.node) ?? [];
+}
+
+const EMPTY_PAGE_INFO: PageInfo = {
+  hasNextPage: false,
+  hasPreviousPage: false,
+  startCursor: null,
+  endCursor: null,
+};
+
+/** Flatten a connection into { items, pageInfo }. */
+export function paginate<TRaw, TOut>(
+  connection: Connection<TRaw> | null | undefined,
+  map: (node: TRaw) => TOut,
+): Paginated<TOut> {
+  return {
+    items: nodes(connection).map(map),
+    pageInfo: connection?.pageInfo ?? EMPTY_PAGE_INFO,
+  };
+}
+
+// Raw shapes only need the connection-ish bits typed loosely.
+type Raw = Record<string, any>;
+
+/**
+ * Parse the Judge.me review aggregate from Shopify metafields.
+ * `reviews.rating` is a rating-type metafield whose value is JSON
+ * like {"value":"4.9","scale_min":"1.0","scale_max":"5.0"}.
+ * Returns null when there are no reviews (so callers can hide the badge).
+ */
+export function parseRating(p: Raw): { value: number; count: number } | null {
+  const ratingRaw = p.ratingValue?.value;
+  const countRaw = p.ratingCount?.value;
+  const count = Number(countRaw) || 0;
+  if (!count) return null;
+  let value = 0;
+  try {
+    const parsed = ratingRaw ? JSON.parse(ratingRaw) : null;
+    value = parsed && parsed.value != null ? Number(parsed.value) : Number(ratingRaw) || 0;
+  } catch {
+    value = Number(ratingRaw) || 0;
+  }
+  return { value, count };
+}
+
+export function mapProductCard(p: Raw): ProductCard {
+  return {
+    id: p.id,
+    title: p.title,
+    handle: p.handle,
+    vendor: p.vendor,
+    productType: p.productType ?? '',
+    availableForSale: p.availableForSale ?? true,
+    featuredImage: p.featuredImage ?? null,
+    priceRange: p.priceRange,
+    compareAtPriceRange: p.compareAtPriceRange,
+    defaultVariantId: nodes<Raw>(p.variants)[0]?.id ?? null,
+    // Shopify uses the option name "Title" (value "Default Title") for products
+    // with no real options — anything else means selectable variants.
+    hasOptions: (p.options ?? []).some((o: Raw) => o.name && o.name !== 'Title'),
+    rating: parseRating(p),
+  };
+}
+
+export function mapVariant(v: Raw): ProductVariant {
+  return {
+    id: v.id,
+    title: v.title,
+    availableForSale: v.availableForSale ?? false,
+    quantityAvailable: v.quantityAvailable ?? null,
+    selectedOptions: v.selectedOptions ?? [],
+    price: v.price,
+    compareAtPrice: v.compareAtPrice ?? null,
+    image: v.image ?? null,
+  };
+}
+
+export function mapProduct(p: Raw): Product {
+  return {
+    id: p.id,
+    title: p.title,
+    handle: p.handle,
+    description: p.description ?? '',
+    descriptionHtml: p.descriptionHtml ?? '',
+    vendor: p.vendor ?? '',
+    productType: p.productType ?? '',
+    tags: p.tags ?? [],
+    availableForSale: p.availableForSale ?? false,
+    featuredImage: p.featuredImage ?? null,
+    images: nodes(p.images),
+    priceRange: p.priceRange,
+    compareAtPriceRange: p.compareAtPriceRange,
+    options: p.options ?? [],
+    variants: nodes<Raw>(p.variants).map(mapVariant),
+    seo: p.seo ?? {},
+    rating: parseRating(p),
+  };
+}
+
+export function mapCollection(c: Raw): Collection {
+  return {
+    id: c.id,
+    title: c.title,
+    handle: c.handle,
+    description: c.description ?? '',
+    descriptionHtml: c.descriptionHtml ?? '',
+    image: c.image ?? null,
+    seo: c.seo ?? {},
+  };
+}
+
+function mapCartLine(l: Raw): CartLine {
+  return {
+    id: l.id,
+    quantity: l.quantity,
+    cost: l.cost,
+    merchandise: {
+      id: l.merchandise?.id,
+      title: l.merchandise?.title,
+      availableForSale: l.merchandise?.availableForSale ?? true,
+      selectedOptions: l.merchandise?.selectedOptions ?? [],
+      price: l.merchandise?.price,
+      image: l.merchandise?.image ?? null,
+      product: l.merchandise?.product,
+    },
+  };
+}
+
+export function mapCart(c: Raw | null | undefined): Cart | null {
+  if (!c) return null;
+  return {
+    id: c.id,
+    checkoutUrl: c.checkoutUrl,
+    totalQuantity: c.totalQuantity ?? 0,
+    note: c.note ?? null,
+    cost: c.cost,
+    lines: nodes<Raw>(c.lines).map(mapCartLine),
+  };
+}
+
+export function mapArticleCard(a: Raw): ArticleCard {
+  return {
+    id: a.id,
+    handle: a.handle,
+    title: a.title,
+    excerpt: a.excerpt || '',
+    content: a.content || '',
+    publishedAt: a.publishedAt,
+    image: a.image ?? null,
+    author: a.authorV2 ?? null,
+    tags: a.tags ?? [],
+    blogHandle: a.blog?.handle ?? '',
+  };
+}
+
+export function mapArticle(a: Raw, blogHandle: string): Article {
+  return {
+    id: a.id,
+    handle: a.handle,
+    title: a.title,
+    excerpt: a.excerpt || '',
+    contentHtml: a.contentHtml ?? '',
+    publishedAt: a.publishedAt,
+    image: a.image ?? null,
+    author: a.authorV2 ?? null,
+    tags: a.tags ?? [],
+    blogHandle,
+    seo: a.seo ?? {},
+  };
+}

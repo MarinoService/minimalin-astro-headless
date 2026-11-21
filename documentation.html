@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Buyer documentation for the Minimalin Astro eCommerce theme.">
+    <title>Minimalin Astro — Buyer Documentation</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #20211f;
+        --muted: #656761;
+        --line: #e7e8e3;
+        --paper: #fff;
+        --wash: #f5f6f2;
+        --accent: #b84f2c;
+        --accent-soft: #f8eee9;
+        --code: #232522;
+        --max-width: 1120px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.7 "Segoe UI", Arial, sans-serif;
+      }
+
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.2em;
+      }
+
+      a:hover {
+        color: #81361f;
+      }
+
+      .masthead {
+        padding: 4.5rem 1.5rem 3.5rem;
+        background:
+          radial-gradient(ellipse at 82% 20%, rgb(184 79 44 / 14%), transparent 34%),
+          linear-gradient(135deg, #f7f4ed, #f2f3ed);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .masthead__inner,
+      .layout {
+        width: min(100% - 3rem, var(--max-width));
+        margin-inline: auto;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.8rem;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3 {
+        color: var(--ink);
+        line-height: 1.2;
+      }
+
+      h1 {
+        max-width: 760px;
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.6rem, 7vw, 5.2rem);
+        font-weight: 400;
+        letter-spacing: -0.055em;
+      }
+
+      .masthead__summary {
+        max-width: 660px;
+        margin: 1.1rem 0 0;
+        color: var(--muted);
+        font-size: 1.1rem;
+      }
+
+      .masthead__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-top: 1.6rem;
+      }
+
+      .masthead__meta span {
+        padding: 0.32rem 0.7rem;
+        border: 1px solid #dedfd7;
+        border-radius: 999px;
+        color: #41433e;
+        font-size: 0.82rem;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 4rem;
+        padding-block: 3rem 5rem;
+      }
+
+      .toc {
+        position: sticky;
+        top: 1.5rem;
+        align-self: start;
+        padding: 1.2rem 0;
+      }
+
+      .toc h2 {
+        margin: 0 0 0.8rem;
+        font-size: 0.78rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .toc ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .toc li + li {
+        margin-top: 0.35rem;
+      }
+
+      .toc a {
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      main {
+        min-width: 0;
+      }
+
+      section {
+        padding: 0 0 2.8rem;
+        scroll-margin-top: 2rem;
+      }
+
+      section + section {
+        padding-top: 2.6rem;
+        border-top: 1px solid var(--line);
+      }
+
+      h2 {
+        margin: 0 0 1rem;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.8rem, 3vw, 2.35rem);
+        font-weight: 400;
+        letter-spacing: -0.035em;
+      }
+
+      h3 {
+        margin: 1.8rem 0 0.5rem;
+        font-size: 1.08rem;
+      }
+
+      p {
+        margin: 0.65rem 0 1rem;
+      }
+
+      ul,
+      ol {
+        padding-left: 1.35rem;
+      }
+
+      li + li {
+        margin-top: 0.35rem;
+      }
+
+      code,
+      pre {
+        font-family: Consolas, "Courier New", monospace;
+      }
+
+      code {
+        overflow-wrap: anywhere;
+        padding: 0.12rem 0.35rem;
+        border-radius: 4px;
+        background: var(--wash);
+        font-size: 0.9em;
+      }
+
+      pre {
+        overflow-x: auto;
+        margin: 1rem 0 1.3rem;
+        padding: 1rem 1.15rem;
+        border-radius: 8px;
+        background: var(--code);
+        color: #f3f2ed;
+        font-size: 0.9rem;
+        line-height: 1.65;
+      }
+
+      pre code {
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-size: inherit;
+      }
+
+      .note {
+        margin: 1.2rem 0;
+        padding: 1rem 1.2rem;
+        border-left: 3px solid var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .note p:last-child {
+        margin-bottom: 0;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        margin: 1.2rem 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      th,
+      td {
+        padding: 0.72rem 0.8rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--wash);
+        font-size: 0.88rem;
+      }
+
+      td:first-child {
+        min-width: 220px;
+      }
+
+      .route-list {
+        columns: 2;
+        column-gap: 2rem;
+      }
+
+      .route-list li {
+        break-inside: avoid;
+        margin-bottom: 0.45rem;
+      }
+
+      footer {
+        padding: 1.5rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-align: center;
+      }
+
+      @media (max-width: 800px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+
+        .toc {
+          position: static;
+          padding: 1rem;
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          background: var(--wash);
+        }
+
+        .toc ol {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.3rem 1rem;
+        }
+
+        .toc li + li {
+          margin-top: 0;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .masthead {
+          padding: 3rem 1.2rem 2.5rem;
+        }
+
+        .masthead__inner,
+        .layout {
+          width: min(100% - 2.4rem, var(--max-width));
+        }
+
+        .route-list {
+          columns: 1;
+        }
+      }
+
+      @media print {
+        body {
+          font-size: 11pt;
+        }
+
+        .masthead {
+          padding: 1.5rem 0;
+          background: none;
+        }
+
+        .masthead__inner,
+        .layout {
+          width: 100%;
+        }
+
+        .layout {
+          display: block;
+          padding-top: 1.5rem;
+        }
+
+        .toc {
+          display: none;
+        }
+
+        section,
+        section + section {
+          padding-top: 1rem;
+          padding-bottom: 1rem;
+          border-top: 0;
+        }
+
+        a {
+          color: inherit;
+        }
+
+        pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead__inner">
+        <p class="eyebrow">Buyer documentation</p>
+        <h1>Make Minimalin yours.</h1>
+        <p class="masthead__summary">
+          A practical guide to installing, configuring, customizing, and deploying the Minimalin Astro eCommerce theme.
+        </p>
+        <div class="masthead__meta" aria-label="Theme details">
+          <span>Astro 7</span>
+          <span>TypeScript</span>
+          <span>Stripe Checkout</span>
+          <span>Cloudflare · Vercel · Netlify</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="toc" aria-label="Documentation contents">
+        <h2>In this guide</h2>
+        <ol>
+          <li><a href="#overview">01. Overview</a></li>
+          <li><a href="#requirements">02. Requirements</a></li>
+          <li><a href="#installation">03. Installation</a></li>
+          <li><a href="#configuration">04. Configuration</a></li>
+          <li><a href="#payments">05. Payments &amp; orders</a></li>
+          <li><a href="#customization">06. Customization</a></li>
+          <li><a href="#deployment">07. Deployment</a></li>
+          <li><a href="#troubleshooting">08. Troubleshooting</a></li>
+          <li><a href="#support-license">09. Support &amp; license</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <section id="overview">
+          <p class="eyebrow">01 / Overview</p>
+          <h2>A storefront starter, ready to shape.</h2>
+          <p>
+            Minimalin is a responsive eCommerce theme built with Astro, TypeScript, and Tailwind CSS. It includes nine
+            homepage layouts, product listing and detail pages, a browser-persisted cart, wishlist and comparison
+            pages, blog and service content, Stripe checkout, and customer order history.
+          </p>
+          <p>
+            Content is managed in typed files in <code>src/data/</code>; there is no CMS or application database.
+            Replace the demo products, images, copy, store details, and policy text with your own before launching.
+          </p>
+          <div class="note">
+            <p>
+              <strong>Important:</strong> This is a theme, not a hosted store or inventory management service.
+              Configure payment and email providers, review all business policies, and test the complete purchase
+              journey before accepting live orders.
+            </p>
+          </div>
+        </section>
+
+        <section id="requirements">
+          <p class="eyebrow">02 / Requirements</p>
+          <h2>What you need</h2>
+          <ul>
+            <li>Node.js and npm installed on your development computer. Use a current Node.js LTS release compatible with Astro 7.</li>
+            <li>The theme package and a terminal application.</li>
+            <li>A Stripe account for real payments. Use Stripe test-mode keys during setup.</li>
+            <li>A Cloudflare, Vercel, or Netlify account to deploy the site.</li>
+            <li>For email-based order history: a Resend account, an API key, and a sender address on a verified domain.</li>
+          </ul>
+          <p>
+            A database, D1 binding, and KV namespace are not required by the included storefront.
+          </p>
+        </section>
+
+        <section id="installation">
+          <p class="eyebrow">03 / Installation</p>
+          <h2>Run the theme locally</h2>
+          <ol>
+            <li>Extract the theme package and open a terminal in the project directory containing <code>package.json</code>.</li>
+            <li>Install the locked project dependencies.</li>
+            <li>Copy the example environment file to a local <code>.env</code>.</li>
+            <li>Set your Stripe test keys as described in <a href="#configuration">Configuration</a>.</li>
+            <li>Start Astro and open the local development URL.</li>
+          </ol>
+          <pre><code>npm ci
+Copy-Item .env.example .env
+npm run dev</code></pre>
+          <p>
+            The development server is available at <code>http://localhost:4321</code>. In macOS or Linux shells, use
+            <code>cp .env.example .env</code> instead of <code>Copy-Item</code>.
+          </p>
+          <p>Before deploying, run the project checks and create a production build:</p>
+          <pre><code>npm run check
+npm run build</code></pre>
+        </section>
+
+        <section id="configuration">
+          <p class="eyebrow">04 / Configuration</p>
+          <h2>Environment variables</h2>
+          <p>
+            Keep local values in <code>.env</code>. In production, add values in your hosting provider's environment
+            settings. Never commit <code>.env</code>, private API keys, or account signing secrets.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Variable</th><th scope="col">Purpose</th><th scope="col">When needed</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>STRIPE_SECRET_KEY</code></td>
+                  <td>Private server-side key used to create Checkout Sessions and retrieve paid orders.</td>
+                  <td>Real payments and order history. Store as a host secret.</td>
+                </tr>
+                <tr>
+                  <td><code>PUBLIC_STRIPE_PUBLISHABLE_KEY</code></td>
+                  <td>Public Stripe key used by the checkout interface. It is included in the client build.</td>
+                  <td>Real payments. Must match the secret key's test or live mode.</td>
+                </tr>
+                <tr>
+                  <td><code>ACCOUNT_TOKEN_SECRET</code></td>
+                  <td>Secret used to sign order-history links and customer sessions; use a random value of at least 32 characters.</td>
+                  <td>Production email sign-in and order history. Store as a host secret.</td>
+                </tr>
+                <tr>
+                  <td><code>RESEND_API_KEY</code></td>
+                  <td>API key used to send customer order-history sign-in links.</td>
+                  <td>Email sign-in; store as a host secret.</td>
+                </tr>
+                <tr>
+                  <td><code>ACCOUNT_FROM_EMAIL</code></td>
+                  <td>Verified sender address used for customer account emails.</td>
+                  <td>Email sign-in; verify the sender domain with Resend.</td>
+                </tr>
+                <tr>
+                  <td><code>PUBLIC_CURRENCY</code>, <code>PUBLIC_LOCALE</code></td>
+                  <td>Currency and locale used for storefront price formatting.</td>
+                  <td>Optional; defaults are <code>USD</code> and <code>en-US</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>STRIPE_CHECKOUT_MODE</code>, <code>STRIPE_AUTOMATIC_TAX</code></td>
+                  <td>Choose <code>embedded</code> or <code>hosted</code> checkout and whether Stripe automatic tax is enabled.</td>
+                  <td>Optional; defaults are <code>embedded</code> and <code>false</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>ACCOUNT_MODE</code>, <code>ORDER_STORE</code></td>
+                  <td>Enable or disable account history; the included order source is Stripe.</td>
+                  <td>Optional; defaults are <code>on</code> and <code>none</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>APP_URL</code>, <code>STRIPE_ALLOWED_SHIPPING_COUNTRIES</code></td>
+                  <td>Override the origin used in sign-in links and set allowed shipping country codes.</td>
+                  <td>Optional; origin defaults to the request origin and country defaults to <code>US</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The example environment file lists the main payment and account variables. With both Stripe keys unset,
+            checkout uses Demo Mode and does not place an order or collect payment.
+          </p>
+          <p>Generate a strong account signing secret with Node.js:</p>
+          <pre><code>node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"</code></pre>
+          <p>
+            Keep the same <code>ACCOUNT_TOKEN_SECRET</code> value across deployments so existing customer sessions
+            remain valid. The optional <code>STRIPE_WEBHOOK_SECRET</code> is not required by the included storefront;
+            no webhook or external fulfillment handler is included.
+          </p>
+        </section>
+
+        <section id="payments">
+          <p class="eyebrow">05 / Payments &amp; orders</p>
+          <h2>Connect checkout with care</h2>
+          <ol>
+            <li>Start with matching Stripe test-mode publishable and secret keys.</li>
+            <li>Set product prices in <code>src/data/products.ts</code>; the server checks submitted items against this catalog.</li>
+            <li>Review and update the delivery methods and shipping amounts in <code>src/pages/api/checkout-session.ts</code>.</li>
+            <li>Test successful and canceled checkout flows, order confirmation, and account sign-in with test purchases.</li>
+            <li>Only after testing, replace both keys with matching live-mode keys and deploy the required production settings.</li>
+          </ol>
+          <p>
+            Successful paid Checkout Sessions are recorded in Stripe. The order confirmation page is a read-only receipt.
+            The <code>/account</code> page emails a short-lived sign-in link through Resend and retrieves matching paid
+            Checkout Sessions from Stripe. The site does not include a separate order database, password system,
+            webhook, or automatic fulfillment integration. Manage fulfillment through your own business process and
+            Stripe account.
+          </p>
+        </section>
+
+        <section id="customization">
+          <p class="eyebrow">06 / Customization</p>
+          <h2>Make the storefront your own</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">What to change</th><th scope="col">Where to make the change</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Products and product details</td>
+                  <td><code>src/data/products.ts</code>. Product slugs become product detail URLs.</td>
+                </tr>
+                <tr>
+                  <td>Blog posts and categories</td>
+                  <td><code>src/data/blog.ts</code>.</td>
+                </tr>
+                <tr>
+                  <td>Services</td>
+                  <td><code>src/data/services.ts</code>.</td>
+                </tr>
+                <tr>
+                  <td>Header navigation</td>
+                  <td><code>src/data/nav.ts</code>.</td>
+                </tr>
+                <tr>
+                  <td>Colors and design tokens</td>
+                  <td>The custom override section at the bottom of <code>src/styles/global.css</code>. Keep template CSS separate from your overrides.</td>
+                </tr>
+                <tr>
+                  <td>Images and videos</td>
+                  <td>Add image files under <code>src/assets/images/</code> or videos under <code>src/assets/videos/</code>. Use the asset helpers when referencing assets from components.</td>
+                </tr>
+                <tr>
+                  <td>Canonical site URL</td>
+                  <td>Update <code>site</code> in <code>astro.config.mjs</code> and <code>homepage</code> in <code>package.json</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The nine homepage variants are <code>/</code> and <code>/home-2</code> through <code>/home-9</code>.
+            Shared routes include <code>/products</code>, <code>/cart</code>, <code>/checkout</code>,
+            <code>/wishlist</code>, <code>/compare</code>, <code>/search</code>, <code>/blog</code>,
+            <code>/services</code>, <code>/about</code>, <code>/contact</code>, and <code>/account</code>.
+            Product, article, service, and blog category pages use dynamic routes.
+          </p>
+          <p>
+            The cart, wishlist, and comparison list use browser local storage. They are specific to a visitor's browser
+            and are not shared between devices. Poppins fonts are self-hosted; selected homepage layouts load additional
+            fonts from Google Fonts or a font CDN.
+          </p>
+          <div class="note">
+            <p>
+              Replace demo imagery, store contact details, social links, product copy, shipping charges, and all legal
+              policy content before launch. The included policy pages are general starting copy, not legal advice.
+            </p>
+          </div>
+        </section>
+
+        <section id="deployment">
+          <p class="eyebrow">07 / Deployment</p>
+          <h2>Build for your hosting provider</h2>
+          <p>
+            Cloudflare Workers is the default Astro adapter. Vercel and Netlify adapters are also included and are
+            selected automatically in their build environments. To select a target explicitly, set
+            <code>ASTRO_DEPLOY_TARGET</code> to <code>cloudflare</code>, <code>vercel</code>, or <code>netlify</code>
+            in the build environment.
+          </p>
+          <h3>Cloudflare Workers</h3>
+          <p>
+            Configure your production environment variables in Cloudflare. Keep private values such as
+            <code>STRIPE_SECRET_KEY</code>, <code>ACCOUNT_TOKEN_SECRET</code>, and <code>RESEND_API_KEY</code> as
+            Worker secrets. Set <code>PUBLIC_STRIPE_PUBLISHABLE_KEY</code> as a build variable. Deploy with:
+          </p>
+          <pre><code>npm run build
+npx wrangler deploy</code></pre>
+          <p>For local Wrangler authentication, run <code>npx wrangler login</code>.</p>
+          <h3>Vercel and Netlify</h3>
+          <p>
+            Connect the project to the provider's normal Astro deployment integration, add environment variables in
+            the provider dashboard, and use <code>npm run build</code> as the build command. Ensure private values are
+            configured as server-side secrets and rebuild after changing public build variables.
+          </p>
+          <p>
+            No database binding or separate database migration is required. Run <code>npm run check</code> and
+            <code>npm run build</code> before publishing changes.
+          </p>
+        </section>
+
+        <section id="troubleshooting">
+          <p class="eyebrow">08 / Troubleshooting</p>
+          <h2>Common checks</h2>
+          <ul>
+            <li><strong>Checkout is in Demo Mode:</strong> set both Stripe keys. Confirm they are valid, match each other's test or live mode, and rebuild after changing the public key.</li>
+            <li><strong>Checkout cannot connect:</strong> verify the deployment has the Stripe secret as a server-side secret and the public key as a build variable.</li>
+            <li><strong>Order history cannot send a sign-in link:</strong> configure <code>ACCOUNT_TOKEN_SECRET</code>, <code>RESEND_API_KEY</code>, and a verified <code>ACCOUNT_FROM_EMAIL</code>. Verify account mode is enabled.</li>
+            <li><strong>Account history reports a missing signing secret:</strong> add an <code>ACCOUNT_TOKEN_SECRET</code> with at least 32 characters. The legacy <code>ORDER_HISTORY_SECRET</code> name is temporarily accepted.</li>
+            <li><strong>A product image is missing:</strong> confirm the file exists under <code>src/assets/images/</code> and the referenced relative path and filename match, including letter case.</li>
+            <li><strong>Build diagnostics appear:</strong> run <code>npm run check</code> and review the reported file and line before deploying.</li>
+            <li><strong>Cloudflare account issue needs investigation:</strong> inspect Worker logs with <code>npx wrangler tail</code>. Logs avoid returning customer email addresses or secret values.</li>
+          </ul>
+        </section>
+
+        <section id="support-license">
+          <p class="eyebrow">09 / Support &amp; license</p>
+          <h2>Need more help?</h2>
+          <p>
+            For theme and licensing inquiries, contact
+            <a href="mailto:marino.themes@gmail.com">marino.themes@gmail.com</a> or visit
+            <a href="https://marinothemes.com/">marinothemes.com</a>.
+          </p>
+          <p>
+            The theme is covered by a proprietary commercial license. The purchaser's permitted use and restrictions
+            are described in the included <a href="./LICENSE">LICENSE</a> file, subject to any mandatory marketplace
+            terms. Only Marino Themes or a party authorized in writing may sell or redistribute the theme itself.
+          </p>
+          <p>
+            This English-language HTML guide is provided as the separate buyer documentation for the theme. For
+            marketplace preparation requirements, consult the
+            <a href="https://help.author.envato.com/hc/en-us/articles/360000470826-Themes-Item-Preparation-Technical-Requirements">
+              Envato Themes Item Preparation Technical Requirements
+            </a>.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <p>Minimalin Astro Buyer Documentation · Marino Themes</p>
+    </footer>
+  </body>
+</html>

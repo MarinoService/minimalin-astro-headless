@@ -1,0 +1,38 @@
+---
+import PolicyPage from '@/components/ui/PolicyPage.astro';
+
+const sections = [
+  {
+    title: 'Using this store',
+    paragraphs: [
+      'By browsing or placing an order through this store, you agree to use it lawfully and provide accurate information needed to complete your purchase. Do not interfere with the store, its services, or other customers’ use of it.',
+    ],
+  },
+  {
+    title: 'Products, prices, and orders',
+    paragraphs: [
+      'Product descriptions, availability, prices, taxes, and delivery charges are presented as accurately as possible and confirmed during checkout. An order is subject to availability and confirmation; if we cannot fulfill an order, we will contact you and arrange any required refund.',
+      'If an obvious pricing or listing error is found, we may contact you before processing the order. Nothing in these terms removes consumer rights that cannot legally be excluded.',
+    ],
+  },
+  {
+    title: 'Store content',
+    paragraphs: [
+      'Text, photography, design, and other material on this store may not be copied or used commercially without permission from the applicable rights holder, except where permitted by law.',
+    ],
+  },
+  {
+    title: 'Changes and contact',
+    paragraphs: [
+      'We may update these terms when store operations or applicable requirements change. The terms shown when you place an order apply to that purchase, subject to any mandatory legal rights. Please contact us if you have a question about these terms.',
+    ],
+  },
+];
+---
+
+<PolicyPage
+  title="Terms of Service"
+  description="Read the terms for using the Minimalin online store and placing an order."
+  introduction="These terms describe the basic conditions for using this store and placing an order. Product-specific and checkout information also forms part of your purchase details."
+  sections={sections}
+/>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout
+  title="Unauthorized"
+  description="You are not authorized to access this page."
+  currentPath={currentPath}
+  headerVariant="transparent"
+>
+  <div class="error sp_top_150 sp_bottom_100 text-center" data-reveal>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-12">
+          <h1 class="display-1 fw-bold">401</h1>
+          <h2 class="sp_top_20">Unauthorized</h2>
+          <p class="sp_top_20 sp_bottom_30">
+            Sorry, you do not have permission to view this page. Please sign in or contact the site administrator.
+          </p>
+          <a href="/" class="default__button">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ErrorState from '@/components/ui/ErrorState.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you are looking for could not be found."
+  currentPath={currentPath}
+>
+  <ErrorState
+    code="404"
+    eyebrow="A little off the map"
+    title="This page wandered off."
+    description="The page may have moved, or the address may be incorrect. There are plenty of good finds back in the collection."
+    primaryHref="/products"
+    primaryLabel="Browse the collection"
+    secondaryHref="/"
+    secondaryLabel="Return home"
+  />
+</BaseLayout>
