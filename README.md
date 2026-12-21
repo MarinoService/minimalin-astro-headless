@@ -88,6 +88,22 @@ Generate `ACCOUNT_TOKEN_SECRET` with `node -e "console.log(require('node:crypto'
 
 Use `npm run build` as the build command on the host. On Cloudflare Workers, deploy the resulting Worker with `npx wrangler deploy`; Vercel and Netlify deploy through their normal project integrations. No database, D1 binding, or KV namespace is required.
 
+### Shopify Customer Account sign-in
+
+Set `SHOPIFY_SHOP_ID` and `CUSTOMER_ACCOUNT_API_CLIENT_ID` in the production runtime environment. For Shopify Customer Account API sign-in, register the deployed callback URL in the store's Customer Account API settings:
+
+```text
+https://<deployed-host>/account/authorize
+```
+
+The URL must match exactly, including `https://`, hostname, and path. For example, the Worker URL `https://minimalin-astro-headless.marino-service24.workers.dev` requires this redirect URL:
+
+```text
+https://minimalin-astro-headless.marino-service24.workers.dev/account/authorize
+```
+
+If the storefront is served from a custom domain, register and use that domain consistently instead. If Shopify also asks for a post-logout redirect URL, register `https://<deployed-host>/`. A Shopify `redirect_uri mismatch` means the callback sent by the site is not in the Customer Account API's registered redirect URLs; changing the Cloudflare runtime variables alone will not add it.
+
 Test payments with Stripe test keys before switching to live keys. Successful payments are recorded in Stripe and are visible in the merchant's Stripe Dashboard. Product prices come from `src/data/products.ts`; update the shipping amounts in `src/pages/api/checkout-session.ts` to match the store's policy.
 
 ### Stripe checkout and orders

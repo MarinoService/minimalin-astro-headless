@@ -1,9 +1,7 @@
 ---
 // /account — profile + order history from the Customer Account API.
-// The logic is lifted from Glowvi; the markup is deliberately plain.
-// ADAPT: wrap in the project's own layout / header / footer and restyle.
 export const prerender = false;
-import BaseLayout from '@/layouts/BaseLayout.astro'; // ADAPT: the project's layout
+import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   gqlCustomer,
   getAccessToken,
@@ -63,7 +61,6 @@ try {
   }
 }
 
-// ADAPT: locale.
 const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(iso));
 const fmtMoney = (m: Money | null) =>
@@ -73,38 +70,670 @@ const fmtMoney = (m: Money | null) =>
 const orderPath = (gid: string) => `/account/orders/${gid.split('/').pop()}`;
 
 const fullName = [customer?.firstName, customer?.lastName].filter(Boolean).join(' ');
+const firstName = customer?.firstName || fullName.split(' ')[0] || 'there';
+const email = customer?.emailAddress?.emailAddress ?? '';
+const initials = (fullName || email || 'M')
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((part) => part.charAt(0))
+  .join('')
+  .toUpperCase();
+const formatStatus = (status: string | null) =>
+  status
+    ? status.toLowerCase().split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
+    : 'Not available';
 ---
 
 <BaseLayout title="My account" description="Your profile and order history.">
-  <main class="account">
-    {customer ? (
-      <header>
-        <h1>Hello, {fullName || customer.emailAddress?.emailAddress || 'there'}</h1>
-        <p>{customer.emailAddress?.emailAddress} · <a href="/account/logout">Sign out</a></p>
-      </header>
-    ) : (
-      <h1>My account</h1>
-    )}
+  <main class="account-page">
+    <div class="account-container">
+      <nav class="account-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">My account</span>
+      </nav>
 
-    <h2>Order history</h2>
-    {!customer ? (
-      <p>We couldn't load your orders right now. Please refresh the page.</p>
-    ) : customer.orders.nodes.length === 0 ? (
-      <p>You haven't placed any orders yet. <a href="/products">Start shopping</a></p>
-    ) : (
-      <table>
-        <thead><tr><th>Order</th><th>Date</th><th>Payment</th><th>Total</th></tr></thead>
-        <tbody>
-          {customer.orders.nodes.map((o) => (
-            <tr>
-              <td><a href={orderPath(o.id)}>{o.name}</a></td>
-              <td>{fmtDate(o.processedAt)}</td>
-              <td>{o.financialStatus ?? '—'}</td>
-              <td>{fmtMoney(o.totalPrice)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    )}
+      <section class="account-intro" aria-labelledby="account-title">
+        <div class="account-intro__copy">
+          <p class="account-eyebrow">YOUR MINIMALIN ACCOUNT</p>
+          <h1 id="account-title">Welcome back,<br /><span>{firstName}.</span></h1>
+          <p class="account-intro__note">A little space for everything you love.</p>
+        </div>
+        {customer && (
+          <aside class="account-profile" aria-label="Account details">
+            <div class="account-profile__identity">
+              <span class="account-avatar" aria-hidden="true">{initials}</span>
+              <span class="account-profile__details">
+                <span class="account-profile__label">SIGNED IN AS</span>
+                <strong>{email}</strong>
+              </span>
+            </div>
+            <a class="account-signout" href="/account/logout">
+              Sign out
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8m4-3 4-4-4-4m4 4H7" />
+              </svg>
+            </a>
+          </aside>
+        )}
+      </section>
+
+      <section class="account-orders" aria-labelledby="orders-title">
+        <header class="account-orders__header">
+          <div>
+            <p class="account-eyebrow account-eyebrow--dark">YOUR PURCHASES</p>
+            <h2 id="orders-title">Order history</h2>
+          </div>
+          {customer && (
+            <a class="account-shop-link" href="/products">
+              Continue shopping
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </header>
+
+        {!customer ? (
+          <div class="account-empty">
+            <span class="account-empty__mark" aria-hidden="true">!</span>
+            <h3>We couldn’t load your orders</h3>
+            <p>Please refresh the page or try again in a moment.</p>
+            <a class="account-button" href="/account">Refresh account</a>
+          </div>
+        ) : customer.orders.nodes.length === 0 ? (
+          <div class="account-empty">
+            <span class="account-empty__mark" aria-hidden="true">M</span>
+            <h3>Your next favorite is waiting</h3>
+            <p>Your orders will appear here as soon as you place one.</p>
+            <a class="account-button" href="/products">Explore the collection</a>
+          </div>
+        ) : (
+          <>
+            <div class="account-orders__summary">
+              <span><strong>{customer.orders.nodes.length}</strong> recent {customer.orders.nodes.length === 1 ? 'order' : 'orders'}</span>
+              <span>Showing your latest purchases</span>
+            </div>
+            <div class="account-table-wrap">
+              <table class="account-table">
+                <thead>
+                  <tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Payment status</th><th scope="col">Total</th></tr>
+                </thead>
+                <tbody>
+                  {customer.orders.nodes.map((o) => (
+                    <tr>
+                      <td data-label="Order">
+                        <a class="account-order-link" href={orderPath(o.id)}>
+                          {o.name}
+                          <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M5 15 15 5M6 5h9v9" />
+                          </svg>
+                        </a>
+                      </td>
+                      <td data-label="Date">{fmtDate(o.processedAt)}</td>
+                      <td data-label="Payment status">
+                        <span class="account-status">{formatStatus(o.financialStatus)}</span>
+                      </td>
+                      <td class="account-order-total" data-label="Total">{fmtMoney(o.totalPrice)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+
+      <p class="account-help">Need a hand? <a href="/contact">Our team is happy to help.</a></p>
+    </div>
   </main>
 </BaseLayout>
+
+<style>
+  .account-page {
+    --account-ink: #1d211e;
+    --account-muted: #777a72;
+    --account-line: #e8e5de;
+    --account-paper: #f7f6f2;
+    --account-accent: #bb7655;
+    padding: 28px 24px 104px;
+    background: var(--account-paper);
+    color: var(--account-ink);
+  }
+
+  .account-container {
+    width: min(1120px, 100%);
+    margin: 0 auto;
+  }
+
+  .account-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 0 24px;
+    color: #8b8b84;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .account-breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 180ms ease;
+  }
+
+  .account-breadcrumb a:hover,
+  .account-help a:hover {
+    color: var(--account-accent);
+  }
+
+  .account-intro {
+    position: relative;
+    display: flex;
+    min-height: 300px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    overflow: hidden;
+    padding: 50px 60px;
+    border-radius: 4px;
+    background:
+      radial-gradient(ellipse at 82% 15%, rgb(187 118 85 / 18%), transparent 36%),
+      linear-gradient(115deg, #1d211e 0%, #272a25 100%);
+    color: #fff;
+  }
+
+  .account-intro::after {
+    position: absolute;
+    right: 35%;
+    bottom: -132px;
+    width: 270px;
+    height: 270px;
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+  }
+
+  .account-intro__copy,
+  .account-profile {
+    position: relative;
+    z-index: 1;
+  }
+
+  .account-eyebrow {
+    margin: 0 0 18px;
+    color: #d3a68e;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.19em;
+  }
+
+  .account-intro h1 {
+    margin: 0;
+    color: #fff;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .account-intro h1 span {
+    color: #d3a68e;
+    font-style: italic;
+  }
+
+  .account-intro__note {
+    margin: 17px 0 0;
+    color: rgb(255 255 255 / 66%);
+    font-size: 13px;
+  }
+
+  .account-profile {
+    display: grid;
+    width: min(330px, 42%);
+    gap: 24px;
+    padding: 22px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    background: rgb(255 255 255 / 5%);
+    backdrop-filter: blur(8px);
+  }
+
+  .account-profile__identity {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .account-avatar {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border: 1px solid rgb(211 166 142 / 55%);
+    border-radius: 50%;
+    color: #e0b69e;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 16px;
+  }
+
+  .account-profile__details {
+    display: grid;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .account-profile__label {
+    color: rgb(255 255 255 / 55%);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+  }
+
+  .account-profile__details strong {
+    overflow: hidden;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .account-signout {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 8px;
+    color: #e7c2ae;
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 180ms ease;
+  }
+
+  .account-signout:hover {
+    color: #fff;
+  }
+
+  .account-signout svg,
+  .account-order-link svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+
+  .account-orders {
+    margin-top: 40px;
+    padding: 34px 38px 12px;
+    border: 1px solid var(--account-line);
+    background: #fff;
+  }
+
+  .account-orders__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 25px;
+  }
+
+  .account-eyebrow--dark {
+    margin-bottom: 8px;
+    color: var(--account-accent);
+  }
+
+  .account-orders h2 {
+    margin: 0;
+    color: var(--account-ink);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+
+  .account-shop-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #c8c4ba;
+    color: var(--account-ink);
+    font-size: 12px;
+    text-decoration: none;
+    transition: border-color 180ms ease, color 180ms ease;
+  }
+
+  .account-shop-link:hover {
+    border-color: var(--account-accent);
+    color: var(--account-accent);
+  }
+
+  .account-shop-link span {
+    font-size: 15px;
+  }
+
+  .account-orders__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-top: 1px solid var(--account-line);
+    color: var(--account-muted);
+    font-size: 11px;
+  }
+
+  .account-orders__summary strong {
+    margin-right: 4px;
+    color: var(--account-ink);
+    font-weight: 600;
+  }
+
+  .account-table-wrap {
+    overflow-x: auto;
+  }
+
+  .account-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .account-table th {
+    padding: 13px 16px;
+    border-top: 1px solid var(--account-line);
+    border-bottom: 1px solid var(--account-line);
+    color: #85867f;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .account-table th:first-child,
+  .account-table td:first-child {
+    padding-left: 0;
+  }
+
+  .account-table th:last-child,
+  .account-table td:last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+
+  .account-table td {
+    padding: 19px 16px;
+    border-bottom: 1px solid var(--account-line);
+    color: #676a63;
+    font-size: 12px;
+  }
+
+  .account-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .account-order-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--account-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .account-order-link svg {
+    width: 13px;
+    height: 13px;
+    color: #99978f;
+    transition: color 180ms ease, transform 180ms ease;
+  }
+
+  .account-order-link:hover {
+    color: var(--account-accent);
+  }
+
+  .account-order-link:hover svg {
+    color: var(--account-accent);
+    transform: translate(2px, -2px);
+  }
+
+  .account-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 99px;
+    background: #f1f3ed;
+    color: #536347;
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .account-status::before {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+  }
+
+  .account-table td.account-order-total {
+    color: var(--account-ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .account-empty {
+    display: grid;
+    justify-items: center;
+    padding: 54px 20px 58px;
+    border-top: 1px solid var(--account-line);
+    text-align: center;
+  }
+
+  .account-empty__mark {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border: 1px solid #e5d6ca;
+    border-radius: 50%;
+    color: var(--account-accent);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 20px;
+  }
+
+  .account-empty h3 {
+    margin: 18px 0 6px;
+    color: var(--account-ink);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 23px;
+    font-weight: 400;
+  }
+
+  .account-empty p {
+    margin: 0;
+    color: var(--account-muted);
+    font-size: 12px;
+  }
+
+  .account-button {
+    margin-top: 22px;
+    padding: 12px 19px;
+    background: var(--account-ink);
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 180ms ease;
+  }
+
+  .account-button:hover {
+    background: var(--account-accent);
+  }
+
+  .account-help {
+    margin: 23px 0 0;
+    color: var(--account-muted);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .account-help a {
+    color: var(--account-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 180ms ease;
+  }
+
+  .account-page a:focus-visible {
+    outline: 2px solid var(--account-accent);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 800px) {
+    .account-page {
+      padding: 20px 16px 70px;
+    }
+
+    .account-breadcrumb {
+      margin-bottom: 18px;
+    }
+
+    .account-intro {
+      min-height: 0;
+      align-items: stretch;
+      flex-direction: column;
+      gap: 28px;
+      padding: 34px 25px;
+    }
+
+    .account-intro h1 {
+      font-size: clamp(36px, 10vw, 48px);
+    }
+
+    .account-profile {
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 15px;
+    }
+
+    .account-orders {
+      margin-top: 24px;
+      padding: 25px 20px 10px;
+    }
+
+    .account-orders__header {
+      align-items: start;
+    }
+
+    .account-orders h2 {
+      font-size: 28px;
+    }
+
+    .account-shop-link {
+      margin-top: 23px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .account-orders__summary {
+      align-items: start;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .account-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .account-table,
+    .account-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .account-table tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0 12px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--account-line);
+    }
+
+    .account-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .account-table td,
+    .account-table td:first-child,
+    .account-table td:last-child {
+      padding: 5px 0;
+      border: 0;
+      text-align: left;
+    }
+
+    .account-table td::before {
+      display: block;
+      margin-bottom: 5px;
+      color: #85867f;
+      content: attr(data-label);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .account-table td:first-child {
+      grid-column: 1;
+    }
+
+    .account-table td:nth-child(2) {
+      grid-column: 1;
+    }
+
+    .account-table td:nth-child(3) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+
+    .account-table td:last-child {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 7px;
+      padding-top: 10px;
+      border-top: 1px solid #f0eee9;
+    }
+
+    .account-table td:last-child::before {
+      margin: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .account-page *,
+    .account-page *::before,
+    .account-page *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
