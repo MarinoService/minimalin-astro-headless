@@ -5,9 +5,8 @@
 // the pinned CUSTOMER_ACCOUNT_API_VERSION before shipping.
 // The API only returns the signed-in customer's own orders, so another
 // shopper's id comes back null — no extra ownership (IDOR) check is needed.
-// ADAPT: wrap in the project's own layout and restyle.
 export const prerender = false;
-import BaseLayout from '@/layouts/BaseLayout.astro'; // ADAPT: the project's layout
+import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   gqlCustomer,
   getAccessToken,
@@ -84,36 +83,498 @@ const fmtMoney = (m: Money | null) =>
   m ? new Intl.NumberFormat('en-US', { style: 'currency', currency: m.currencyCode }).format(Number(m.amount)) : '—';
 const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(iso));
+const formatStatus = (status: string | null) =>
+  status
+    ? status.toLowerCase().split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
+    : 'Not available';
 ---
 
 <BaseLayout title={`Order ${order.name}`} description="Order details.">
-  <main class="order">
-    <p><a href="/account">← All orders</a></p>
-    <h1>Order {order.name}</h1>
-    <p>{fmtDate(order.processedAt)} · {order.financialStatus ?? ''}</p>
+  <main class="order-page">
+    <div class="order-container">
+      <a class="order-back" href="/account">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M15.5 10H4.5m0 0 4.2-4.2M4.5 10l4.2 4.2" />
+        </svg>
+        Back to your account
+      </a>
 
-    <ul>
-      {order.lineItems.nodes.map((li) => (
-        <li>
-          {li.image && <img src={li.image.url} alt={li.image.altText ?? li.title} width="64" height="64" loading="lazy" />}
-          <span>{li.title}{li.variantTitle ? ` — ${li.variantTitle}` : ''} × {li.quantity}</span>
-          <span>{fmtMoney(li.totalPrice)}</span>
-        </li>
-      ))}
-    </ul>
+      <section class="order-hero" aria-labelledby="order-title">
+        <div class="order-hero__copy">
+          <p class="order-eyebrow">ORDER DETAILS</p>
+          <h1 id="order-title">{order.name}</h1>
+          <div class="order-meta">
+            <span>{fmtDate(order.processedAt)}</span>
+            <span class="order-meta__divider" aria-hidden="true"></span>
+            <span class="order-status">{formatStatus(order.financialStatus)}</span>
+          </div>
+        </div>
+        <a class="order-track" href={order.statusPageUrl} target="_blank" rel="noopener noreferrer">
+          Track your order
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 15 15 5M6 5h9v9" />
+          </svg>
+        </a>
+      </section>
 
-    <dl>
-      <dt>Subtotal</dt><dd>{fmtMoney(order.subtotal)}</dd>
-      <dt>Shipping</dt><dd>{fmtMoney(order.totalShipping)}</dd>
-      <dt>Tax</dt><dd>{fmtMoney(order.totalTax)}</dd>
-      <dt>Total</dt><dd>{fmtMoney(order.totalPrice)}</dd>
-    </dl>
+      <div class="order-layout">
+        <section class="order-card order-items-card" aria-labelledby="items-title">
+          <header class="order-card__header">
+            <div>
+              <p class="order-eyebrow order-eyebrow--light">YOUR PURCHASE</p>
+              <h2 id="items-title">Items in this order</h2>
+            </div>
+            <span class="order-count">
+              {order.lineItems.nodes.length} {order.lineItems.nodes.length === 1 ? 'item' : 'items'}
+            </span>
+          </header>
 
-    {order.shippingAddress && (
-      <address>{order.shippingAddress.formatted.map((l) => <>{l}<br /></>)}</address>
-    )}
+          <div class="order-items">
+            {order.lineItems.nodes.map((li) => (
+              <article class="order-item">
+                <div class="order-item__image">
+                  {li.image ? (
+                    <img src={li.image.url} alt={li.image.altText ?? li.title} width="88" height="88" loading="lazy" />
+                  ) : (
+                    <span aria-hidden="true">M</span>
+                  )}
+                </div>
+                <div class="order-item__details">
+                  <h3>{li.title}</h3>
+                  {li.variantTitle && <p class="order-item__variant">{li.variantTitle}</p>}
+                  <p class="order-item__quantity">Quantity <strong>{li.quantity}</strong></p>
+                </div>
+                <p class="order-item__price">{fmtMoney(li.totalPrice)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-    <!-- Shopify's hosted order-status page: tracking, fulfilment, returns. -->
-    <p><a href={order.statusPageUrl} rel="noopener">Track this order</a></p>
+        <aside class="order-sidebar">
+          <section class="order-card order-summary" aria-labelledby="summary-title">
+            <p class="order-eyebrow order-eyebrow--light">PAYMENT SUMMARY</p>
+            <h2 id="summary-title">Order total</h2>
+            <dl class="order-totals">
+              <div><dt>Subtotal</dt><dd>{fmtMoney(order.subtotal)}</dd></div>
+              <div><dt>Shipping</dt><dd>{fmtMoney(order.totalShipping)}</dd></div>
+              <div><dt>Tax</dt><dd>{fmtMoney(order.totalTax)}</dd></div>
+              <div class="order-totals__grand"><dt>Total</dt><dd>{fmtMoney(order.totalPrice)}</dd></div>
+            </dl>
+          </section>
+
+          {order.shippingAddress && (
+            <section class="order-card order-address" aria-labelledby="address-title">
+              <p class="order-eyebrow order-eyebrow--light">DELIVERY</p>
+              <h2 id="address-title">Shipping address</h2>
+              <address>
+                {order.shippingAddress.formatted.map((line) => <span>{line}</span>)}
+              </address>
+            </section>
+          )}
+        </aside>
+      </div>
+
+      <p class="order-help">Questions about your order? <a href="/contact">Contact our team</a>.</p>
+    </div>
   </main>
 </BaseLayout>
+
+<style>
+  .order-page {
+    --order-ink: #1d211e;
+    --order-muted: #777a72;
+    --order-line: #e8e5de;
+    --order-paper: #f7f6f2;
+    --order-accent: #bb7655;
+    padding: 28px 24px 104px;
+    background: var(--order-paper);
+    color: var(--order-ink);
+  }
+
+  .order-container {
+    width: min(1120px, 100%);
+    margin: 0 auto;
+  }
+
+  .order-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+    color: #777a72;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: color 180ms ease;
+  }
+
+  .order-back:hover {
+    color: var(--order-accent);
+  }
+
+  .order-back svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+
+  .order-hero {
+    display: flex;
+    min-height: 210px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 42px 54px;
+    background:
+      radial-gradient(ellipse at 82% 15%, rgb(187 118 85 / 18%), transparent 36%),
+      linear-gradient(115deg, #1d211e 0%, #272a25 100%);
+    color: #fff;
+  }
+
+  .order-eyebrow {
+    margin: 0 0 12px;
+    color: #d3a68e;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.19em;
+  }
+
+  .order-hero h1 {
+    margin: 0;
+    color: #fff;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(38px, 5vw, 54px);
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .order-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    color: rgb(255 255 255 / 68%);
+    font-size: 11px;
+  }
+
+  .order-meta__divider {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #d3a68e;
+  }
+
+  .order-status {
+    padding: 6px 10px;
+    border: 1px solid rgb(211 166 142 / 42%);
+    border-radius: 99px;
+    color: #e2b79f;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+
+  .order-track {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    padding: 0 18px;
+    border: 1px solid rgb(255 255 255 / 32%);
+    color: #fff;
+    font-size: 11px;
+    text-decoration: none;
+    transition: background 180ms ease, border-color 180ms ease;
+  }
+
+  .order-track:hover {
+    border-color: #d3a68e;
+    background: rgb(255 255 255 / 8%);
+  }
+
+  .order-track svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: #d3a68e;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+
+  .order-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.8fr);
+    align-items: start;
+    gap: 22px;
+    margin-top: 24px;
+  }
+
+  .order-card {
+    border: 1px solid var(--order-line);
+    background: #fff;
+  }
+
+  .order-items-card {
+    padding: 27px 30px 7px;
+  }
+
+  .order-card__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--order-line);
+  }
+
+  .order-eyebrow--light {
+    margin-bottom: 7px;
+    color: var(--order-accent);
+  }
+
+  .order-card h2 {
+    margin: 0;
+    color: var(--order-ink);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 25px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .order-count {
+    color: var(--order-muted);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .order-item {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 17px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--order-line);
+  }
+
+  .order-item:last-child {
+    border-bottom: 0;
+  }
+
+  .order-item__image {
+    display: grid;
+    width: 76px;
+    height: 76px;
+    overflow: hidden;
+    place-items: center;
+    background: #f4f2ee;
+    color: var(--order-accent);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 20px;
+  }
+
+  .order-item__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .order-item__details h3 {
+    margin: 0;
+    color: var(--order-ink);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .order-item__variant {
+    margin: 4px 0 0;
+    color: var(--order-muted);
+    font-size: 10px;
+  }
+
+  .order-item__quantity {
+    margin: 9px 0 0;
+    color: var(--order-muted);
+    font-size: 10px;
+  }
+
+  .order-item__quantity strong {
+    margin-left: 3px;
+    color: var(--order-ink);
+    font-weight: 500;
+  }
+
+  .order-item__price {
+    margin: 0;
+    color: var(--order-ink);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .order-sidebar {
+    display: grid;
+    gap: 18px;
+  }
+
+  .order-summary,
+  .order-address {
+    padding: 25px 26px;
+  }
+
+  .order-summary h2,
+  .order-address h2 {
+    margin-bottom: 20px;
+  }
+
+  .order-totals {
+    display: grid;
+    gap: 13px;
+    margin: 0;
+  }
+
+  .order-totals > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--order-muted);
+    font-size: 11px;
+  }
+
+  .order-totals dt,
+  .order-totals dd {
+    margin: 0;
+  }
+
+  .order-totals dd {
+    color: var(--order-ink);
+    text-align: right;
+  }
+
+  .order-totals .order-totals__grand {
+    margin-top: 4px;
+    padding-top: 15px;
+    border-top: 1px solid var(--order-line);
+    color: var(--order-ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .order-totals__grand dd {
+    font-size: 16px;
+  }
+
+  .order-address address {
+    display: grid;
+    gap: 4px;
+    color: #676a63;
+    font-size: 11px;
+    font-style: normal;
+    line-height: 1.6;
+  }
+
+  .order-help {
+    margin: 22px 0 0;
+    color: var(--order-muted);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .order-help a {
+    color: var(--order-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 180ms ease;
+  }
+
+  .order-help a:hover {
+    color: var(--order-accent);
+  }
+
+  .order-page a:focus-visible {
+    outline: 2px solid var(--order-accent);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 800px) {
+    .order-page {
+      padding: 20px 16px 70px;
+    }
+
+    .order-hero {
+      min-height: 0;
+      align-items: start;
+      flex-direction: column;
+      gap: 22px;
+      padding: 32px 26px;
+    }
+
+    .order-layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .order-sidebar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .order-hero {
+      padding: 28px 21px;
+    }
+
+    .order-hero h1 {
+      font-size: 42px;
+    }
+
+    .order-items-card {
+      padding: 22px 18px 5px;
+    }
+
+    .order-card__header {
+      align-items: start;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    .order-item {
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .order-item__image {
+      width: 62px;
+      height: 62px;
+    }
+
+    .order-item__price {
+      grid-column: 2;
+      margin-top: -5px;
+      font-size: 11px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .order-page *,
+    .order-page *::before,
+    .order-page *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
