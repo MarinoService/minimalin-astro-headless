@@ -8,7 +8,7 @@ A production-ready Astro theme for fashion, beauty, cosmetic, electronics, and j
 - Vanilla JS cart with slide-in drawer and localStorage persistence
 - Stripe Embedded Checkout with payment-verified order confirmation
 - Mobile off-canvas navigation with inline dropdowns
-- Self-hosted Poppins fonts, with selected layout fonts loaded from Google Fonts and Futura Std loaded from CDN
+- Self-hosted Poppins fonts, with selected layout fonts loaded from Google Fonts
 - Typed content in `src/data/*.ts` (no CMS required)
 - SEO: sitemap, Open Graph absolute URLs, canonical links
 - Scroll-reveal animations via IntersectionObserver
@@ -53,7 +53,7 @@ A production-ready Astro theme for fashion, beauty, cosmetic, electronics, and j
 ## Getting started
 
 ```bash
-cd minimalin-astro
+cd minimalin-astro-headless
 cp .env.example .env
 npm ci
 npm run dev

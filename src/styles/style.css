@@ -95,7 +95,7 @@
   --transition: .3s;
   --transition2: transform 0.65s cubic-bezier(0.05, 0.2, 0.1, 1) 0s, box-shadow 0.65s cubic-bezier(0.05, 0.2, 0.1, 1) 0s;
   --bodyFont: "Poppins", sans-serif;
-  --headingFont: "Futura Std", sans-serif;
+  --headingFont: "Poppins", sans-serif;
   --gradientColor: linear-gradient(90deg, rgba(255, 192, 41, 1) 9.5%, rgba(130, 99, 255, 1) 74.49%)
   --gradientColor2 : linear-gradient(3.98deg, rgba(0, 0, 0, 0) 3.24%, var(--blackColor) 93.62%);
 }
@@ -5241,7 +5241,7 @@ blockquote i {
 }
 
 .before-after-wrap #compare::before {
-  background: url(https://webdevtrick.com/wp-content/uploads/comparision.png) no-repeat scroll 0 center transparent;
+  background: url("../assets/images/ui/before-after-handle.svg") no-repeat scroll center center transparent;
   background-size: contain;
   content: "";
   float: right;

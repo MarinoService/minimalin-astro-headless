@@ -10,12 +10,13 @@ import { testimonials } from '@/data/testimonials';
 import { getImageUrl } from '@/lib/assets';
 
 const currentPath = Astro.url.pathname;
-const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
+const storefront = isShopifyConfigured
+  ? await getProducts({ pageSize: 250, sortKey: 'CREATED_AT', reverse: true })
+  : null;
 const products = storefront ? storefront.items.map(toThemeProductCard) : localProducts;
-const newProducts = products.filter((product) => product.badge === 'new').slice(0, 8);
-const saleProducts = products
-  .filter((product) => product.badge === 'sale' || product.salePercent)
-  .slice(0, 8);
+const taggedNewProducts = products.filter((product) => product.badge === 'new');
+const newProducts = (taggedNewProducts.length ? taggedNewProducts : products).slice(0, 8);
+const saleProducts = products.filter((product) => product.badge === 'sale' || product.salePercent).slice(0, 8);
 const recommendedProducts = products.slice(0, 9);
 const latestPosts = blogPosts.slice(0, 3);
 
@@ -189,6 +190,7 @@ const marqueeMessages = [
                   <ProductCard product={product} />
                 </div>
               ))}
+              {newProducts.length === 0 && <p class="home2-products-empty">New arrivals are coming soon.</p>}
             </div>
           </div>
           <div
@@ -205,6 +207,7 @@ const marqueeMessages = [
                   <ProductCard product={product} />
                 </div>
               ))}
+              {saleProducts.length === 0 && <p class="home2-products-empty">No sale items are available right now.</p>}
             </div>
           </div>
         </div>

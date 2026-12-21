@@ -32,6 +32,9 @@ const getVariantImage = (color: string) => {
 const defaultVariant = [product.sizes?.[0], product.colors?.[0]].filter(Boolean).join(' / ') || undefined;
 const defaultVariantImage = getVariantImage(product.colors?.[0] ?? '') ?? primaryImage;
 const productCardId = product.id;
+const compareAtPrice = product.compareAtPrice && product.compareAtPrice > 0
+  ? product.compareAtPrice
+  : undefined;
 ---
 
 <div class="grid__wraper" data-product-card-id={productCardId}>
@@ -49,6 +52,17 @@ const productCardId = product.id;
             type="button"
             class="quick-view-trigger"
             data-product-id={product.id}
+            data-product-slug={product.slug}
+            data-product-name={product.name}
+            data-product-price={product.price}
+            data-product-compare-price={product.compareAtPrice}
+            data-product-image={primaryImage}
+            data-product-description={product.description}
+            data-product-category={product.category}
+            data-product-vendor={product.vendor}
+            data-product-sku={product.sku}
+            data-product-stock={product.inStock}
+            data-variant-id={product.variantId}
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             title="Quick View"
@@ -129,7 +143,7 @@ const productCardId = product.id;
       <a href={productUrl} tabindex="0">{product.name}</a>
     </h3>
     <div class="grid__wraper__price">
-      {product.compareAtPrice && <del>${product.compareAtPrice.toFixed(2)}</del>}
+      {compareAtPrice && <del>${compareAtPrice.toFixed(2)}</del>}
       <span>${product.price.toFixed(2)}</span>
     </div>
     {

@@ -4,8 +4,12 @@ import PageHero from '@/components/ui/PageHero.astro';
 import ProductCard from '@/components/sections/ProductCard.astro';
 import { products as localProducts } from '@/data/products';
 import { getImageUrl } from '@/lib/assets';
-import { getProduct, getProductRecommendations, getProducts, isShopifyConfigured } from '@/lib/shopify';
-import type { Product as ShopifyProduct } from '@/lib/shopify';
+import {
+  getProduct,
+  getProductRecommendations,
+  getProducts,
+  isShopifyConfigured,
+} from '@/lib/shopify';
 import { toThemeProduct, toThemeProductCard } from '@/lib/theme-adapter';
 
 export const prerender = true;
@@ -14,44 +18,62 @@ export async function getStaticPaths() {
   if (!isShopifyConfigured) {
     return localProducts.map((product) => ({
       params: { slug: product.slug },
-      props: { localProduct: product, shopifyProduct: null },
+      props: { localProduct: product, handle: null },
     }));
   }
 
   const page = await getProducts({ pageSize: 250 });
   return page.items.map((product) => ({
     params: { slug: product.handle },
-    props: { localProduct: null, shopifyProduct: null, handle: product.handle },
+    props: { localProduct: null, handle: product.handle },
   }));
 }
 
 interface Props {
   localProduct?: (typeof localProducts)[number];
-  shopifyProduct?: ShopifyProduct | null;
-  handle?: string;
+  handle?: string | null;
 }
 
 const { localProduct, handle } = Astro.props;
-const shopifyProduct = isShopifyConfigured && handle
-  ? await getProduct(handle)
-  : null;
-const product = shopifyProduct
-  ? toThemeProduct(shopifyProduct)
-  : localProduct!;
-const gallery = product.gallery?.length ? product.gallery : [product.image];
+const shopifyProduct = isShopifyConfigured && handle ? await getProduct(handle) : null;
+const product = shopifyProduct ? toThemeProduct(shopifyProduct) : localProduct!;
+const gallery = shopifyProduct?.images.map((image) => image.url).filter(Boolean)
+  ?? (product.gallery?.length ? product.gallery : [product.image]);
 const variants = shopifyProduct?.variants.map((variant) => ({
   id: variant.id,
   title: variant.title,
   availableForSale: variant.availableForSale,
   selectedOptions: variant.selectedOptions,
+  price: variant.price,
+  compareAtPrice: variant.compareAtPrice,
+  image: variant.image,
 })) ?? [];
+
 const recommendations = shopifyProduct
-  ? (await getProductRecommendations(shopifyProduct.id, 4)).map(toThemeProductCard)
-  : localProducts.filter((item) => item.slug !== product.slug).slice(0, 4);
+  ? (await getProductRecommendations(shopifyProduct.id, 3)).map(toThemeProductCard)
+  : localProducts.filter((item) => item.slug !== product.slug).slice(0, 3);
+
+const allStorefrontCards = isShopifyConfigured
+  ? (await getProducts({ pageSize: 250 })).items.map(toThemeProductCard)
+  : localProducts;
+
+const saleLabel = product.salePercent ? `Save -${product.salePercent}%` : null;
 ---
 
-<BaseLayout title={product.name} description={product.description ?? `Shop ${product.name}`} currentPath={Astro.url.pathname}>
-  <PageHero title={product.name} breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/products' }, { label: product.name }]} />
+<BaseLayout
+  title={product.name}
+  description={product.description ?? `Shop ${product.name} at Minimalin.`}
+  currentPath={Astro.url.pathname}
+>
+  <PageHero
+    title={product.name}
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Shop', href: '/products' },
+      { label: product.name },
+    ]}
+  />
+
   <div class="single__product page-top-gap sp_bottom_80" data-reveal>
     <div class="container">
       <div class="row">
@@ -64,108 +86,340 @@ const recommendations = shopifyProduct
                 </div>
               ))}
             </div>
+            {gallery.length > 1 && (
+              <div class="featurearea__thumb__img featurearea__thumb__img__slider__active slider__default__arrow">
+                {gallery.map((image) => (
+                  <button type="button" class="featurearea__single__thumb__img" data-gallery-image={getImageUrl(image)} aria-label={`View ${product.name} image`}>
+                    <img src={getImageUrl(image)} alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
+
         <div class="col-xl-6 col-lg-6 col-md-12">
           <div class="single__product__wrap">
             <div class="single__product__heding"><h2>{product.name}</h2></div>
             <div class="single__product__price">
               <span>${product.price.toFixed(2)}</span>
               {product.compareAtPrice && <del>${product.compareAtPrice.toFixed(2)}</del>}
+              {saleLabel && <label>{saleLabel}</label>}
             </div>
-            {product.description && <div class="single__product__description"><p>{product.description}</p></div>}
+
+            <hr />
+
+            {product.description && (
+              <div class="single__product__description"><p>{product.description}</p></div>
+            )}
+
+            <div class="single__product__special__feature">
+              <ul>
+                {product.inStock !== undefined && (
+                  <li class="product__variant__inventory">
+                    <strong class="inventory__title">Availability:</strong>
+                    <span class="variant__inventory">{product.inStock > 0 ? `${product.inStock} left in stock` : 'Out of stock'}</span>
+                  </li>
+                )}
+                {product.sku && (
+                  <li><strong>SKU:</strong><span class="variant__sku">{product.sku}</span></li>
+                )}
+                {product.vendor && (
+                  <li><strong>Vendor:</strong><span>{product.vendor}</span></li>
+                )}
+                {product.type && (
+                  <li><strong>Type:</strong><span>{product.type}</span></li>
+                )}
+              </ul>
+            </div>
+
+            <hr />
+
             {product.sizes && product.sizes.length > 0 && (
               <div class="single__product__swatch single__product__size">
-                <span class="header">Size:</span>
-                <ul>{product.sizes.map((size) => (
-                  <li><button type="button" class="variant-option size-option" data-value={size}>{size}</button></li>
-                ))}</ul>
+                <span class="header">Size : </span>
+                <ul>
+                  {product.sizes.map((size, index) => (
+                    <li>
+                      <button type="button" class:list={['variant-option', 'size-option', { selected: index === 0 }]} data-option-name="Size" data-value={size} aria-pressed={index === 0 ? 'true' : 'false'}>
+                        {size}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
+
             {product.colors && product.colors.length > 0 && (
-              <div class="single__product__swatch d-flex flex-wrap align-items-center">
-                <span class="header">Color:</span>
-                {product.colors.map((color) => (
-                  <button type="button" class="variant-option" data-value={color} aria-label={color}>{color}</button>
+              <div class="single__product__swatch d-flex flex-wrap align-items-center" data-option-index="1">
+                <span class="header">Color : </span>
+                {product.colors.map((color, index) => (
+                  <button
+                    type="button"
+                    class:list={['variant-option', 'color-option', { selected: index === 0 }]}
+                    data-option-name="Color"
+                    data-value={color}
+                    aria-label={color}
+                    aria-pressed={index === 0 ? 'true' : 'false'}
+                  >
+                    <span class="label_bg_img" style={`background-color: ${color};`}></span>
+                  </button>
                 ))}
               </div>
             )}
-            <form id="add-to-cart-form" class="single__product__quantity">
+
+            <form
+              id="add-to-cart-form"
+              class="single__product__quantity"
+              data-variants={JSON.stringify(variants)}
+              data-product-slug={product.slug}
+            >
               <div class="qty-container">
-                <button class="qty-btn-minus btn-qty" type="button">-</button>
-                <input type="number" name="qty" value="1" min="1" step="1" id="product-qty" />
-                <button class="qty-btn-plus btn-qty" type="button">+</button>
+                <button class="qty-btn-minus btn-qty" type="button" aria-label="Decrease quantity">-</button>
+                <input type="number" name="qty" value="1" min="1" max="99" step="1" required class="input-qty" id="product-qty" />
+                <button class="qty-btn-plus btn-qty" type="button" aria-label="Increase quantity">+</button>
               </div>
-              <button type="submit" class="default__button"><i class="fas fa-shopping-cart"></i> Add to cart</button>
+              <button type="submit" class="default__button">
+                <i class="fas fa-shopping-cart"></i> Add to cart
+              </button>
               <button id="buy-now" class="default__button black__button" type="button">Buy it now</button>
             </form>
-            <p id="product-action-status" role="status" aria-live="polite" hidden></p>
+            <p id="product-action-status" class="product-action-status" role="status" aria-live="polite" hidden></p>
+
+            <div class="product-detail-actions" aria-label="Product actions">
+              <button type="button" class="wishlist-toggle product-detail-action" data-product-id={product.id} data-product-slug={product.slug} data-product-name={product.name} data-product-price={product.price} data-product-image={getImageUrl(product.image)} aria-label={`Add ${product.name} to wishlist`} aria-pressed="false">
+                <i class="far fa-heart" aria-hidden="true"></i><span>Add to wishlist</span>
+              </button>
+              <button type="button" class="compare-toggle product-detail-action" data-product-id={product.id} data-product-slug={product.slug} data-product-name={product.name} data-product-price={product.price} data-product-image={getImageUrl(product.image)} aria-label={`Add ${product.name} to compare`} aria-pressed="false">
+                <i class="fas fa-exchange-alt" aria-hidden="true"></i><span>Compare</span>
+              </button>
+            </div>
+
+            <section class="product-shipping-info" aria-labelledby="product-shipping-title">
+              <h5 id="product-shipping-title"><i class="fas fa-truck" aria-hidden="true"></i> Shipping information</h5>
+              <p>Delivery options, charges, and estimates are shown at checkout and depend on your address.</p>
+              <a href="/shipping-policy">View shipping policy</a>
+            </section>
+
+            <hr />
+
+            <div class="single__return__checkout">
+              <h5>Guaranteed safe checkout</h5>
+            </div>
+            <div class="single__product__small__img">
+              <ul>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <li><img src={getImageUrl(`footer/footer__${i + 1}.svg`)} alt="Payment method" /></li>
+                ))}
+              </ul>
+            </div>
           </div>
+        </div>
+      </div>
+
+      <div class="descriptionarea sp_bottom_80">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-12 col-md-12 descriptionarea__tab__wrapper">
+              <ul class="nav descriptionarea__tab__button" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="descriptionarea__link active" type="button" data-tab-target="description" role="tab" aria-selected="true">Description</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="descriptionarea__link" type="button" data-tab-target="product-details" role="tab" aria-selected="false">Product details</button>
+                </li>
+              </ul>
+              <div class="tab-content tab__content__wrapper">
+                <div class="tab-pane fade active show" id="description" role="tabpanel">
+                  {product.description && <p>{product.description}</p>}
+                </div>
+                <div class="tab-pane fade" id="product-details" role="tabpanel">
+                  {product.category && <p><strong>Category:</strong> {product.category}</p>}
+                  {product.type && <p><strong>Product type:</strong> {product.type}</p>}
+                  {product.vendor && <p><strong>Vendor:</strong> {product.vendor}</p>}
+                  {product.sku && <p><strong>SKU:</strong> {product.sku}</p>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {recommendations.length > 0 && (
+        <>
+          <div class="single__product__pairs sp_top_30 text-center"><h2 class="text-center">Related Products</h2></div>
+          <div class="single__product__grid sp_top_20">
+            <div class="row grid__responsive">
+              {recommendations.map((related) => (
+                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-6">
+                  <ProductCard product={related} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      <div class="sp_top_40" id="recently-viewed-section" data-storefront-cards={JSON.stringify(allStorefrontCards)} hidden>
+        <div class="single__product__pairs sp_top_30 text-center"><h2 class="text-center">Recently Viewed</h2></div>
+        <div class="single__product__grid sp_top_20">
+          <div class="row grid__responsive" id="recently-viewed-products"></div>
         </div>
       </div>
     </div>
   </div>
-
-  {recommendations.length > 0 && (
-    <div class="container sp_bottom_80">
-      <h3>Related products</h3>
-      <div class="row">
-        {recommendations.map((related) => (
-          <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
-            <ProductCard product={related} />
-          </div>
-        ))}
-      </div>
-    </div>
-  )}
 </BaseLayout>
 
-<script define:vars={{ variants }}>
+<script>
   import { addItem, buyNow, getCartNotice } from '@/lib/cart-store';
-  {
-    const form = document.getElementById('add-to-cart-form');
-    const buyNowButton = document.getElementById('buy-now');
-    const quantityInput = document.getElementById('product-qty');
-    const status = document.getElementById('product-action-status');
+  import { addToCart as addLocalItem } from '@/lib/cart';
 
-    const getVariantId = () => {
-      if (variants.length === 1) return variants[0].id;
-      const selected = [...document.querySelectorAll('.variant-option[aria-pressed="true"], .variant-option.selected')]
-        .map((element) => element.getAttribute('data-value'))
-        .filter(Boolean);
-      const match = variants.find((variant) => {
-        const tokens = variant.selectedOptions.map((option) => option.value);
-        return selected.every((value) => tokens.includes(value));
+  interface ProductVariant {
+    id: string;
+    availableForSale: boolean;
+    selectedOptions: Array<{ name: string; value: string }>;
+    price: { amount: string };
+    compareAtPrice?: { amount: string } | null;
+    image?: { url: string } | null;
+  }
+
+  const form = document.getElementById('add-to-cart-form') as HTMLFormElement | null;
+  const qtyInput = document.getElementById('product-qty') as HTMLInputElement | null;
+  const variants = JSON.parse(form?.dataset.variants ?? '[]') as ProductVariant[];
+  const productSlug = form?.dataset.productSlug ?? '';
+  const actionStatus = document.getElementById('product-action-status');
+
+  const getVariant = () => {
+    const selected = [...document.querySelectorAll('.variant-option[aria-pressed="true"]')]
+      .map((element) => element.getAttribute('data-value'))
+      .filter((value): value is string => Boolean(value));
+    if (variants.length === 1) return variants[0];
+    return variants.find((variant) =>
+      selected.every((value) => variant.selectedOptions.some((option) => option.value === value)),
+    ) ?? variants.find((variant) => variant.availableForSale);
+  };
+
+  const syncVariant = () => {
+    const variant = getVariant();
+    if (!variant) return;
+    const price = document.querySelector('.single__product__price span');
+    const compare = document.querySelector('.single__product__price del') as HTMLElement | null;
+    if (price) price.textContent = `$${Number(variant.price.amount).toFixed(2)}`;
+    if (compare) {
+      compare.textContent = variant.compareAtPrice ? `$${Number(variant.compareAtPrice.amount).toFixed(2)}` : '';
+      compare.hidden = !variant.compareAtPrice;
+    }
+    if (variant.image?.url) {
+      const primary = document.querySelector<HTMLImageElement>('.featurearea__single__big__img img');
+      if (primary) primary.src = variant.image.url;
+    }
+  };
+
+  document.querySelectorAll('.variant-option').forEach((button) => {
+    button.addEventListener('click', () => {
+      const wrapper = button.closest('.single__product__swatch');
+      wrapper?.querySelectorAll('.variant-option').forEach((item) => {
+        item.classList.remove('selected');
+        item.setAttribute('aria-pressed', 'false');
       });
-      return match?.id ?? variants.find((variant) => variant.availableForSale)?.id;
-    };
-
-    form?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const variantId = getVariantId();
-      if (!variantId) {
-        if (status) { status.hidden = false; status.textContent = 'This product variant is unavailable.'; }
-        return;
-      }
-      const quantity = Math.max(1, Number(quantityInput?.value || 1));
-      await addItem(variantId, quantity);
-      if (status) {
-        status.hidden = false;
-        status.textContent = getCartNotice() || 'Added to cart.';
-      }
+      button.classList.add('selected');
+      button.setAttribute('aria-pressed', 'true');
+      syncVariant();
     });
+  });
 
-    buyNowButton?.addEventListener('click', () => {
-      const variantId = getVariantId();
-      if (variantId) void buyNow(variantId, Math.max(1, Number(quantityInput?.value || 1)));
-    });
+  form?.querySelector('.qty-btn-minus')?.addEventListener('click', () => {
+    if (qtyInput) qtyInput.value = String(Math.max(1, Number(qtyInput.value || 1) - 1));
+  });
+  form?.querySelector('.qty-btn-plus')?.addEventListener('click', () => {
+    if (qtyInput) qtyInput.value = String(Math.min(99, Number(qtyInput.value || 1) + 1));
+  });
 
-    document.querySelectorAll('.variant-option').forEach((button) => {
-      button.addEventListener('click', () => {
-        const group = button.closest('.single__product__swatch');
-        group?.querySelectorAll('.variant-option').forEach((item) => item.classList.remove('selected'));
-        button.classList.add('selected');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!qtyInput?.reportValidity()) return;
+    const quantity = qtyInput.valueAsNumber || 1;
+    const variant = getVariant();
+    if (variant) {
+      await addItem(variant.id, quantity);
+      if (actionStatus) {
+        actionStatus.hidden = false;
+        actionStatus.textContent = getCartNotice() || 'Added to your cart.';
+      }
+    } else if (variants.length === 0) {
+      addLocalItem({ slug: productSlug }, quantity);
+      window.__minimalinOpenCart?.();
+    }
+  });
+
+  document.getElementById('buy-now')?.addEventListener('click', () => {
+    const quantity = qtyInput?.valueAsNumber || 1;
+    const variant = getVariant();
+    if (variant) void buyNow(variant.id, quantity);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-tab-target]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.tabTarget;
+      document.querySelectorAll('[data-tab-target]').forEach((tab) => {
+        tab.classList.toggle('active', tab === button);
+        tab.setAttribute('aria-selected', String(tab === button));
+      });
+      document.querySelectorAll('.tab-pane').forEach((pane) => {
+        pane.classList.toggle('active', pane.id === target);
+        pane.classList.toggle('show', pane.id === target);
       });
     });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-image]').forEach((thumbnail) => {
+    thumbnail.addEventListener('click', () => {
+      const primary = document.querySelector<HTMLImageElement>('.featurearea__single__big__img img');
+      if (primary) primary.src = thumbnail.dataset.galleryImage ?? '';
+    });
+  });
+
+  const recentSection = document.getElementById('recently-viewed-section') as HTMLElement | null;
+  const recentContainer = document.getElementById('recently-viewed-products');
+  if (recentSection && recentContainer) {
+    const key = 'minimalin-recently-viewed';
+    const stored = JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
+    const slugs = [productSlug, ...stored.filter((slug) => slug !== productSlug)].filter(Boolean).slice(0, 4);
+    localStorage.setItem(key, JSON.stringify(slugs));
+    const cards = JSON.parse(recentSection.dataset.storefrontCards ?? '[]') as Array<{
+      id: string;
+      slug: string;
+      name: string;
+      price: number;
+      compareAtPrice?: number;
+      image: string;
+    }>;
+    const recent = slugs
+      .map((slug) => cards.find((card) => card.slug === slug))
+      .filter((card): card is (typeof cards)[number] => Boolean(card))
+      .slice(0, 3);
+    if (recent.length > 0) {
+      recentSection.hidden = false;
+      recentContainer.innerHTML = recent.map((card) => `
+        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-6">
+          <div class="grid__wraper">
+            <div class="grid__wraper__img">
+              <div class="grid__wraper__img__inner">
+                <a href="/products/${card.slug}">
+                  <img class="primary__image" src="${card.image}" alt="${card.name}" loading="lazy" />
+                </a>
+              </div>
+            </div>
+            <div class="grid__wraper__info">
+              <h3 class="grid__wraper__tittle"><a href="/products/${card.slug}">${card.name}</a></h3>
+              <div class="grid__wraper__price">
+                ${card.compareAtPrice ? `<del>$${card.compareAtPrice.toFixed(2)}</del>` : ''}
+                <span>$${card.price.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
   }
 </script>

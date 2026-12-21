@@ -90,6 +90,7 @@ export interface ProductCard {
   handle: string;
   vendor?: string;
   productType?: string;
+  tags?: string[];
   availableForSale: boolean;
   featuredImage?: Image | null;
   priceRange: {

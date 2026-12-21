@@ -55,7 +55,8 @@
 
 <script>
   import { products } from '@/data/products';
-  import { addToCart } from '@/lib/cart';
+  import { addToCart as addLocalItem } from '@/lib/cart';
+  import { addItem } from '@/lib/cart-store';
   import { getImageUrl } from '@/lib/assets';
 
   const dialog = document.querySelector<HTMLDialogElement>('.product-quick-view');
@@ -145,7 +146,7 @@
 
   const showQuickView = (trigger: HTMLButtonElement) => {
     const product = productById.get(trigger.dataset.productId ?? '');
-    if (!dialog || !product) return;
+    if (!dialog) return;
 
     activeTrigger = trigger;
     const image = dialog.querySelector<HTMLImageElement>('.product-quick-view__image');
@@ -157,27 +158,43 @@
 
     if (!image || !title || !price || !comparePrice || !description || !detailsLink) return;
 
-    image.src = getImageUrl(product.image);
-    image.alt = product.name;
-    title.textContent = product.name;
-    price.textContent = `$${product.price.toFixed(2)}`;
-    comparePrice.textContent = product.compareAtPrice ? `$${product.compareAtPrice.toFixed(2)}` : '';
-    comparePrice.hidden = !product.compareAtPrice;
-    description.textContent = product.description ?? '';
-    description.hidden = !product.description;
-    detailsLink.href = `/products/${product.slug}`;
+    const name = trigger.dataset.productName ?? product?.name ?? '';
+    const amount = Number(trigger.dataset.productPrice ?? product?.price ?? 0);
+    const compareAmount = Number(trigger.dataset.productComparePrice || 0);
+    const shopifyImage = trigger.dataset.productImage;
+    image.src = shopifyImage ? getImageUrl(shopifyImage) : getImageUrl(product?.image ?? '');
+    image.alt = name;
+    title.textContent = name;
+    price.textContent = `$${amount.toFixed(2)}`;
+    comparePrice.textContent = compareAmount ? `$${compareAmount.toFixed(2)}` : '';
+    comparePrice.hidden = !compareAmount;
+    const descriptionText = trigger.dataset.productDescription ?? product?.description ?? '';
+    description.textContent = descriptionText;
+    description.hidden = !descriptionText;
+    detailsLink.href = `/products/${trigger.dataset.productSlug ?? product?.slug ?? ''}`;
 
-    setOptionalText('.product-quick-view__category', product.category);
+    setOptionalText('.product-quick-view__category', trigger.dataset.productCategory ?? product?.category);
     const vendorRow = dialog.querySelector<HTMLElement>('.product-quick-view__vendor-row');
     const skuRow = dialog.querySelector<HTMLElement>('.product-quick-view__sku-row');
     const stockRow = dialog.querySelector<HTMLElement>('.product-quick-view__stock-row');
-    if (vendorRow) vendorRow.hidden = !product.vendor;
-    if (skuRow) skuRow.hidden = !product.sku;
-    if (stockRow) stockRow.hidden = product.inStock === undefined;
-    setOptionalText('.product-quick-view__vendor', product.vendor);
-    setOptionalText('.product-quick-view__sku', product.sku);
-    setOptionalText('.product-quick-view__stock', product.inStock === undefined ? undefined : `${product.inStock} in stock`);
-    renderOptions(product);
+    const vendor = trigger.dataset.productVendor ?? product?.vendor;
+    const sku = trigger.dataset.productSku ?? product?.sku;
+    const stock = trigger.dataset.productStock
+      ? `${trigger.dataset.productStock} in stock`
+      : product?.inStock === undefined ? undefined : `${product.inStock} in stock`;
+    if (vendorRow) vendorRow.hidden = !vendor;
+    if (skuRow) skuRow.hidden = !sku;
+    if (stockRow) stockRow.hidden = !stock;
+    setOptionalText('.product-quick-view__vendor', vendor);
+    setOptionalText('.product-quick-view__sku', sku);
+    setOptionalText('.product-quick-view__stock', stock);
+    if (product) renderOptions(product);
+    else {
+      const colorGroup = dialog.querySelector<HTMLElement>('.product-quick-view__color-group');
+      const sizeGroup = dialog.querySelector<HTMLElement>('.product-quick-view__size-group');
+      if (colorGroup) colorGroup.hidden = true;
+      if (sizeGroup) sizeGroup.hidden = true;
+    }
 
     if (dialog.open) dialog.close();
     dialog.showModal();
@@ -200,12 +217,15 @@
 
   addButton?.addEventListener('click', () => {
     const product = activeTrigger ? productById.get(activeTrigger.dataset.productId ?? '') : undefined;
-    if (!product) return;
-
-    addToCart({
-      slug: product.slug,
-      variantId: [selectedSize, selectedColor].filter(Boolean).join(' / ') || undefined,
-    }, 1);
+    const variantId = activeTrigger?.dataset.variantId;
+    if (variantId) {
+      void addItem(variantId, 1);
+    } else if (product) {
+      addLocalItem({
+        slug: product.slug,
+        variantId: [selectedSize, selectedColor].filter(Boolean).join(' / ') || undefined,
+      }, 1);
+    }
     dialog?.close();
     window.__minimalinOpenCart?.();
   });

@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import CartDrawer from '@/components/layout/CartDrawer.astro';
+import ProductQuickView from '@/components/layout/ProductQuickView.astro';
 
 import poppins400 from '@/assets/fonts/poppins-400.woff2?url';
 import poppins600 from '@/assets/fonts/poppins-600.woff2?url';
@@ -43,7 +44,6 @@ const ogImageAbsolute = ogImage.startsWith('http')
 
 const fontAwesomeCdn =
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css';
-const futuraCdn = 'https://fonts.cdnfonts.com/css/futura-std-4';
 const themeFontsCdn =
   'https://fonts.googleapis.com/css2?family=Bungee&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lato:ital,wght@0,100..900;1,100..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap';
 ---
@@ -82,7 +82,6 @@ const themeFontsCdn =
     <link rel="preload" href={poppins700} as="font" type="font/woff2" crossorigin />
 
     <link rel="preload" as="style" id="fontAwesomeId" href={fontAwesomeCdn} />
-    <link rel="preload" as="style" id="futuraFontId" href={futuraCdn} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={themeFontsCdn} />
@@ -93,7 +92,7 @@ const themeFontsCdn =
         function activateStylesheet(link) {
           if (link && link.rel !== 'stylesheet') link.rel = 'stylesheet';
         }
-        ['fontAwesomeId', 'futuraFontId'].forEach(function (id) {
+        ['fontAwesomeId'].forEach(function (id) {
           var link = document.getElementById(id);
           if (!link) return;
           link.addEventListener('load', function () {
@@ -105,7 +104,6 @@ const themeFontsCdn =
     </script>
     <noscript>
       <link rel="stylesheet" href={fontAwesomeCdn} />
-      <link rel="stylesheet" href={futuraCdn} />
     </noscript>
 
     <slot name="head" />
@@ -115,6 +113,7 @@ const themeFontsCdn =
     <slot />
     <Footer />
     <CartDrawer />
+    <ProductQuickView />
 
     <script>
       import { addItem } from '@/lib/cart-store';

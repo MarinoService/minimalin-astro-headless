@@ -78,6 +78,7 @@ export function mapProductCard(p: Raw): ProductCard {
     handle: p.handle,
     vendor: p.vendor,
     productType: p.productType ?? '',
+    tags: p.tags ?? [],
     availableForSale: p.availableForSale ?? true,
     featuredImage: p.featuredImage ?? null,
     priceRange: p.priceRange,

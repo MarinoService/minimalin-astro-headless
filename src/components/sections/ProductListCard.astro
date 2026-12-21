@@ -7,6 +7,9 @@ interface Props {
 }
 
 const { product } = Astro.props;
+const compareAtPrice = product.compareAtPrice && product.compareAtPrice > 0
+  ? product.compareAtPrice
+  : undefined;
 
 const primaryImage = getImageUrl(product.image);
 const secondaryImage = product.secondaryImage
@@ -103,7 +106,7 @@ const productCardId = product.id;
       <a href={productUrl} tabindex="0">{product.name}</a>
     </h3>
     <div class="grid__wraper__price">
-      {product.compareAtPrice && <del>${product.compareAtPrice.toFixed(2)}</del>}
+      {compareAtPrice && <del>${compareAtPrice.toFixed(2)}</del>}
       <span>${product.price.toFixed(2)}</span>
     </div>
 

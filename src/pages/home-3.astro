@@ -4,7 +4,7 @@ import ProductCard from '@/components/sections/ProductCard.astro';
 import { products as localProducts } from '@/data/products';
 import { getProducts, isShopifyConfigured } from '@/lib/shopify';
 import { toThemeProductCard } from '@/lib/theme-adapter';
-import { getImageUrl } from '@/lib/assets';
+import { getImageUrl, getVideoUrl } from '@/lib/assets';
 
 const currentPath = Astro.url.pathname;
 const storefront = isShopifyConfigured ? await getProducts({ pageSize: 250 }) : null;
@@ -63,7 +63,7 @@ const serviceFeatures = [
           <div class="ltn__banner-video">
             <video autoplay muted loop playsinline preload="metadata" poster={getImageUrl('banner/banner__4.jpg')}>
               <source
-                src="https://cdn.shopify.com/videos/c/o/v/9dedd930caa34456a055c1c0c33d3b6a.mp4"
+                src={getVideoUrl('home-3-hero.mp4')}
                 type="video/mp4"
               />
             </video>

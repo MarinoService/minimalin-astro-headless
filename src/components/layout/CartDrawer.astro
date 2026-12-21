@@ -6,15 +6,20 @@
     <button type="button" class="minimalin-cart-drawer__close" id="cartDrawerClose" aria-label="Close cart">×</button>
   </div>
   <div class="minimalin-cart-drawer__body" id="cartDrawerBody">
-    <div class="minimalin-cart-empty"><span aria-hidden="true">M</span><p>Your cart is empty.</p></div>
+    <div class="minimalin-cart-empty">
+      <span aria-hidden="true">M</span>
+      <p>Your bag is waiting for something lovely.</p>
+      <a href="/products">Discover the collection <span aria-hidden="true">→</span></a>
+    </div>
   </div>
   <div class="minimalin-cart-drawer__footer" id="cartDrawerFooter" hidden>
     <div class="minicart__subtotal d-flex justify-content-between mb-3">
-      <span>Subtotal:</span><span id="cartSubtotal">$0.00</span>
+      <span>Subtotal</span><strong id="cartSubtotal">$0.00</strong>
     </div>
+    <p class="cart__note__text">Shipping and taxes are calculated at checkout.</p>
     <div class="minicart__button d-flex flex-column gap-2">
       <a href="/cart" class="default__button text-center">View Cart</a>
-      <a href="/checkout" class="default__button text-center">Checkout</a>
+      <a href="/checkout" class="default__button text-center">Continue to checkout <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </aside>
@@ -27,6 +32,15 @@
   const body = document.getElementById('cartDrawerBody');
   const footer = document.getElementById('cartDrawerFooter');
   const subtotal = document.getElementById('cartSubtotal');
+  const notice = document.createElement('p');
+  notice.className = 'minimalin-cart-notice';
+  notice.setAttribute('role', 'status');
+  notice.setAttribute('aria-live', 'polite');
+  body?.after(notice);
+
+  const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[character] ?? character));
 
   const openCart = () => {
     drawer?.classList.add('is-open');
@@ -41,6 +55,7 @@
     document.body.style.overflow = '';
   };
   window.__openCart = openCart;
+  window.__minimalinOpenCart = openCart;
 
   document.getElementById('cartDrawerClose')?.addEventListener('click', closeCart);
   overlay?.addEventListener('click', closeCart);
@@ -51,29 +66,45 @@
   onCartChange((cart) => {
     if (!body || !footer || !subtotal) return;
     if (!cart || cart.lines.length === 0) {
-      body.innerHTML = '<div class="minimalin-cart-empty"><span aria-hidden="true">M</span><p>Your cart is empty.</p></div>';
+      body.innerHTML = '<div class="minimalin-cart-empty"><span aria-hidden="true">M</span><p>Your bag is waiting for something lovely.</p><a href="/products">Discover the collection <span aria-hidden="true">→</span></a></div>';
       footer.hidden = true;
+      if (notice) notice.textContent = getCartNotice() ?? '';
       return;
     }
     footer.hidden = false;
     subtotal.textContent = formatMoney(cart.cost.subtotalAmount);
-    body.innerHTML = cart.lines.map((line) => `
-      <article class="minimalin-cart-item" data-line-id="${line.id}">
+    body.innerHTML = cart.lines.map((line) => {
+      const title = escapeHtml(line.merchandise.product.title);
+      const variant = escapeHtml(line.merchandise.selectedOptions.map((option) => option.value).join(' / '));
+      const handle = encodeURIComponent(line.merchandise.product.handle);
+      const image = line.merchandise.image?.url ?? line.merchandise.product.featuredImage?.url ?? '';
+      return `
+      <article class="minimalin-cart-item" data-line-id="${escapeHtml(line.id)}">
+        <a class="minimalin-cart-item__image-link" href="/products/${handle}">
+          ${image ? `<img src="${escapeHtml(image)}" alt="${title}" width="78" height="88" loading="lazy" />` : ''}
+        </a>
         <div class="minimalin-cart-item__details">
-          <h4>${line.merchandise.product.title}</h4>
-          <div>${line.merchandise.title}</div>
-          <div>
-            <button type="button" class="cart-qty-minus">−</button>
-            <span>${line.quantity}</span>
-            <button type="button" class="cart-qty-plus">+</button>
-            <strong>${formatMoney(line.cost.totalAmount)}</strong>
+          <h4><a href="/products/${handle}">${title}</a></h4>
+          ${variant ? `<div class="minimalin-cart-item__variant">${variant}</div>` : ''}
+          <div class="minimalin-cart-item__controls">
+            <div class="minimalin-cart-item__quantity" aria-label="Quantity for ${title}">
+              <button type="button" class="cart-qty-minus" aria-label="Decrease quantity">−</button>
+              <span>${line.quantity}</span>
+              <button type="button" class="cart-qty-plus" aria-label="Increase quantity">+</button>
+            </div>
           </div>
         </div>
-        <button type="button" class="cart-remove">Remove</button>
+        <div class="minimalin-cart-item__rail">
+          <button type="button" class="minimalin-cart-item__remove cart-remove" aria-label="Remove ${title} from cart" title="Remove item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" /></svg>
+            <span>Remove</span>
+          </button>
+          <strong class="minimalin-cart-item__price">${formatMoney(line.cost.totalAmount)}</strong>
+        </div>
       </article>
-    `).join('');
-    const notice = getCartNotice();
-    if (notice) body.insertAdjacentHTML('beforeend', `<p role="status">${notice}</p>`);
+    `;
+    }).join('');
+    if (notice) notice.textContent = getCartNotice() ?? '';
   });
 
   body?.addEventListener('click', (event) => {

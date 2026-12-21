@@ -49,6 +49,7 @@ export const PRODUCT_CARD_FRAGMENT = /* GraphQL */ `
     handle
     vendor
     productType
+    tags
     availableForSale
     featuredImage {
       ...ImageFields

@@ -9,6 +9,10 @@ export function formatShopifyPrice(amount: string): number {
 export function toThemeProductCard(product: ShopifyProductCard): ThemeProduct {
   const price = formatShopifyPrice(product.priceRange.minVariantPrice.amount);
   const compareAmount = product.compareAtPriceRange?.minVariantPrice?.amount;
+  const compareAtPrice = compareAmount ? formatShopifyPrice(compareAmount) : undefined;
+  const hasDiscount = compareAtPrice !== undefined && compareAtPrice > price;
+  const tags = new Set((product.tags ?? []).map((tag) => tag.trim().toLowerCase()));
+  const isNew = ['new', 'new arrival', 'new arrivals', 'new-arrival', 'new-arrivals'].some((tag) => tags.has(tag));
   const image = product.featuredImage?.url ?? '/images/placeholder.png';
 
   return {
@@ -17,10 +21,16 @@ export function toThemeProductCard(product: ShopifyProductCard): ThemeProduct {
     variantId: product.defaultVariantId ?? undefined,
     name: product.title,
     price,
-    compareAtPrice: compareAmount ? formatShopifyPrice(compareAmount) : undefined,
+    compareAtPrice: compareAtPrice && compareAtPrice > 0 && hasDiscount
+      ? compareAtPrice
+      : undefined,
     image,
     secondaryImage: image,
     category: product.productType || 'shop',
+    badge: isNew ? 'new' : hasDiscount || tags.has('sale') ? 'sale' : undefined,
+    salePercent: hasDiscount && compareAtPrice
+      ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
+      : undefined,
     vendor: product.vendor,
     type: product.productType,
     inStock: product.availableForSale ? 1 : 0,
