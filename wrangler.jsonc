@@ -6,9 +6,6 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
-	"vars": {
-		"ACCOUNT_FROM_EMAIL": "orders@marinothemes.com"
-	},
 	"assets": {
 		"binding": "ASSETS",
 		"directory": "./dist/client"

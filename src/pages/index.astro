@@ -2,7 +2,6 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProductCard from '@/components/sections/ProductCard.astro';
 import BlogCard from '@/components/sections/BlogCard.astro';
-import { testimonials } from '@/data/testimonials';
 import { products as localProducts } from '@/data/products';
 import { getProducts, isShopifyConfigured } from '@/lib/shopify';
 import { toThemeProductCard } from '@/lib/theme-adapter';
@@ -71,16 +70,6 @@ const instagramImages = [
   'instagram/gallery-7.jpg',
 ];
 
-const brandImages = [
-  'brand/brand-logo-1.png',
-  'brand/brand-logo-2.png',
-  'brand/brand-logo-3.png',
-  'brand/brand-logo-4.png',
-  'brand/brand-logo-5.png',
-  'brand/brand-logo-6.png',
-  'brand/brand-logo-7.png',
-  'brand/brand-logo-8.png',
-];
 ---
 
 <BaseLayout

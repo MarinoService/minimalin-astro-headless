@@ -4,9 +4,9 @@ A production-ready Astro theme for fashion, beauty, cosmetic, electronics, and j
 
 ## Features
 
-- 9 distinct homepage layouts plus storefront, email-verified order history, blog, and supporting pages
+- 9 distinct homepage layouts plus storefront, Shopify customer accounts and order history, blog, and supporting pages
 - Vanilla JS cart with slide-in drawer and localStorage persistence
-- Stripe Embedded Checkout with payment-verified order confirmation
+- Shopify Storefront API cart with secure, hosted Shopify checkout
 - Mobile off-canvas navigation with inline dropdowns
 - Self-hosted Poppins fonts, with selected layout fonts loaded from Google Fonts
 - Typed content in `src/data/*.ts` (no CMS required)
@@ -32,8 +32,8 @@ A production-ready Astro theme for fashion, beauty, cosmetic, electronics, and j
 | `/products/[slug]` | Product detail with add-to-cart |
 | `/cart` | Shopping cart |
 | `/checkout` | Checkout with dynamic cart |
-| `/order-confirmation` | Payment-verified order confirmation |
-| `/account` | Email-verified Stripe order history |
+| `/account` | Shopify Customer Account API profile and order history |
+| `/account/orders/[id]` | Customer's Shopify order details and tracking |
 | `/wishlist` | Saved products |
 | `/compare` | Product comparison |
 | `/search` | Product search |
@@ -52,6 +52,8 @@ A production-ready Astro theme for fashion, beauty, cosmetic, electronics, and j
 
 ## Getting started
 
+Use Node.js 22.23.4 or newer.
+
 ```bash
 cd minimalin-astro-headless
 cp .env.example .env
@@ -59,7 +61,7 @@ npm ci
 npm run dev
 ```
 
-Set the required Stripe values in `.env` (copy `.env.example` first). Open [http://localhost:4321](http://localhost:4321).
+Set the required Shopify Storefront API values in `.env` (copy `.env.example` first). Customer account sign-in also requires the optional Customer Account API values. Open [http://localhost:4321](http://localhost:4321).
 
 ### Build
 
@@ -73,46 +75,31 @@ npm run deploy  # Build and deploy to Cloudflare with Wrangler
 
 The project includes Astro adapters for Cloudflare Workers, Vercel, and Netlify. Vercel and Netlify are selected automatically from their build environment. Cloudflare is the default. To choose explicitly, set `ASTRO_DEPLOY_TARGET` to `cloudflare`, `vercel`, or `netlify` in the host's build environment before running `npm run build`.
 
-No database is required. For local development, copy `.env.example` to `.env` and set:
+No application database is required. For local development, copy `.env.example` to `.env` and set:
 
-- `STRIPE_SECRET_KEY` — Stripe secret key; keep it server-side.
-- `PUBLIC_STRIPE_PUBLISHABLE_KEY` — matching Stripe publishable key; this is public and must be set as a build variable on Cloudflare.
-- `ACCOUNT_TOKEN_SECRET` — random value of at least 32 characters for signing order-history links and sessions.
-- `RESEND_API_KEY` and `ACCOUNT_FROM_EMAIL` — Resend key and sender address on a verified domain.
+- `SHOPIFY_SHOP_DOMAIN` — the store's `*.myshopify.com` domain, without `https://`.
+- `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` — private Storefront API token; keep it server-side.
+- `SHOPIFY_SHOP_ID` and `CUSTOMER_ACCOUNT_API_CLIENT_ID` — required only to enable Customer Account API sign-in and order history.
 
-Set the secret values as host secrets, not plain text variables. The publishable key is intentionally public and is inlined at build time. `PUBLIC_CURRENCY` defaults to USD; `PUBLIC_LOCALE` defaults to en-US. `STRIPE_CHECKOUT_MODE` defaults to `embedded`, `STRIPE_AUTOMATIC_TAX` defaults to `false`, and `ACCOUNT_MODE` defaults to `on`. `STRIPE_WEBHOOK_SECRET` is only needed if a webhook is added; this storefront has no webhook or external fulfillment handler. `ORDER_STORE=none` keeps Stripe as the order source of truth and needs no database.
+Set the Shopify private token as a host secret, not a plain-text variable. `SHOPIFY_API_VERSION` defaults to `2026-04`; `CUSTOMER_ACCOUNT_API_VERSION` defaults to `2025-01`. The Customer Account API client ID is public by design, but configure it as a server-side environment variable to match the supplied setup.
 
-Generate `ACCOUNT_TOKEN_SECRET` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and keep the same value across deployments so existing email sign-in sessions remain valid. The older `STRIPE_PUBLISHABLE_KEY`, `STRIPE_CURRENCY`, `ORDER_HISTORY_FROM_EMAIL`, and `ORDER_HISTORY_SECRET` names are temporarily accepted for migration; configure the canonical names above in new deployments.
+Run `npm run shopify:check` after configuring `.env` to check the Storefront API connection, cart permissions, and Customer Account API shop ID.
 
-`APP_URL` is an optional server-side override for the origin used in sign-in links; it defaults to the incoming request origin. `STRIPE_ALLOWED_SHIPPING_COUNTRIES` is an optional comma-separated country-code list and defaults to `US`.
-
-Use `npm run build` as the build command on the host. On Cloudflare Workers, deploy the resulting Worker with `npx wrangler deploy`; Vercel and Netlify deploy through their normal project integrations. No database, D1 binding, or KV namespace is required.
-
-### Shopify Customer Account sign-in
-
-Set `SHOPIFY_SHOP_ID` and `CUSTOMER_ACCOUNT_API_CLIENT_ID` in the production runtime environment. For Shopify Customer Account API sign-in, register the deployed callback URL in the store's Customer Account API settings:
+For Customer Account API sign-in, register the exact URLs for the hostname you use in Shopify Admin → Settings → Customer accounts → Customer Account API:
 
 ```text
-https://<deployed-host>/account/authorize
+Callback URI:       https://<your-host>/account/authorize
+JavaScript origin:  https://<your-host>
+Logout URI:         https://<your-host>/
 ```
 
-The URL must match exactly, including `https://`, hostname, and path. For example, the Worker URL `https://minimalin-astro-headless.marino-service24.workers.dev` requires this redirect URL:
+The callback and logout URLs must match the deployed hostname exactly. For local development, use the local origin and register it in the Shopify app configuration if Shopify allows that origin for your store. Shopify's hosted checkout collects delivery, tax, and payment details; configure payment providers and shipping rates in Shopify Admin.
 
-```text
-https://minimalin-astro-headless.marino-service24.workers.dev/account/authorize
-```
+Use `npm run build` as the build command on the host. On Cloudflare Workers, deploy the resulting Worker with `npx wrangler deploy`; Vercel and Netlify deploy through their normal project integrations. No application database, D1 binding, or KV namespace is required.
 
-If the storefront is served from a custom domain, register and use that domain consistently instead. If Shopify also asks for a post-logout redirect URL, register `https://<deployed-host>/`. A Shopify `redirect_uri mismatch` means the callback sent by the site is not in the Customer Account API's registered redirect URLs; changing the Cloudflare runtime variables alone will not add it.
+The cart uses Shopify's Cart API as its source of truth. Product variants and prices are loaded from the connected Shopify store; checkout redirects to Shopify's hosted checkout. Customer sign-in uses Shopify's OAuth Customer Account API, and shoppers can view only their own profile and orders. Do not commit `.env` or the Shopify private access token.
 
-Test payments with Stripe test keys before switching to live keys. Successful payments are recorded in Stripe and are visible in the merchant's Stripe Dashboard. Product prices come from `src/data/products.ts`; update the shipping amounts in `src/pages/api/checkout-session.ts` to match the store's policy.
-
-### Stripe checkout and orders
-
-The cart stores product slugs, selected options, and quantities; the server reprices each line from the trusted catalog. With both Stripe keys unset, checkout runs in Demo Mode and clearly states that no payment or order was placed. Real Checkout Sessions always create a Stripe Customer, so paid sessions can be found later. The order confirmation page is a read-only receipt and clears the cart once per order reference. The `/account` page sends a short-lived sign-in link through Resend; after the customer proves access to the checkout email, the server resolves matching Stripe Customers and retrieves their paid Checkout Sessions directly from Stripe. No password, application database, webhook, or Stripe Connect OAuth is required for this storefront.
-
-Email sign-in sessions use a signed HttpOnly cookie and expire after 30 days; email verification links expire after 15 minutes. Do not commit `.env`, live Stripe keys, Resend API keys, or `ACCOUNT_TOKEN_SECRET`. No separate application database is used; Stripe stores Checkout customer and payment details.
-
-If `/account` cannot load orders on Cloudflare, the account API reports missing or invalid configuration by variable name only; it never returns secret values. For “Missing Cloudflare secret: set `ACCOUNT_TOKEN_SECRET`”, add that Worker secret (at least 32 characters), or use the legacy `ORDER_HISTORY_SECRET` name. If the message says account history is disabled, set `ACCOUNT_MODE` to `on` or remove it. Also verify that `STRIPE_SECRET_KEY` is a Worker secret, `PUBLIC_STRIPE_PUBLISHABLE_KEY` is set as a Workers Builds build variable, and both Stripe keys use the same mode (test or live). Magic-link requests also require `RESEND_API_KEY` and `ACCOUNT_FROM_EMAIL`. Inspect Worker logs with `npx wrangler tail`; order-history errors are logged without customer email or secret values.
+If account sign-in fails, verify that the callback URI, JavaScript origin, and logout URI are registered exactly as shown above, and that `SHOPIFY_SHOP_ID` and `CUSTOMER_ACCOUNT_API_CLIENT_ID` belong to the same store. Inspect Cloudflare Worker logs with `npx wrangler tail`; never share private tokens in logs or support requests.
 
 ## Customization
 
@@ -144,7 +131,7 @@ Update `site` in `astro.config.mjs` and `homepage` in `package.json` before depl
 | Astro | 7.x |
 | Tailwind CSS | 4.x (`@tailwindcss/vite`) |
 | TypeScript | strict |
-| Stripe | Embedded Checkout |
+| Shopify | Storefront API cart and hosted checkout |
 | Runtime | Cloudflare Workers, Vercel, or Netlify |
 | Database | Not required |
 | Sitemap | `@astrojs/sitemap` |
